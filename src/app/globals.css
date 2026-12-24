@@ -1,0 +1,214 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+/* Custom subtle scrollbars for operator console */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.55);
+}
+
+@keyframes auroraShift {
+  0%,
+  100% {
+    transform: translate3d(-5%, -3%, 0) scale(1) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(5%, 4%, 0) scale(1.08) rotate(3deg);
+  }
+}
+
+.animate-aurora {
+  animation: auroraShift 14s ease-in-out infinite;
+}
+
+@keyframes auroraCounter {
+  0%,
+  100% {
+    transform: translate3d(4%, 4%, 0) scale(1.05);
+  }
+  50% {
+    transform: translate3d(-6%, -4%, 0) scale(0.96);
+  }
+}
+
+.animate-aurora-slow {
+  animation: auroraCounter 19s ease-in-out infinite;
+}
+
+@keyframes emberFloat {
+  0% {
+    transform: translate3d(0, 14%, 0) scale(0.75);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.78;
+  }
+  80% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(18px, -110%, 0) scale(1.2);
+    opacity: 0;
+  }
+}
+
+.animate-ember {
+  animation: emberFloat 9s ease-in infinite;
+}
+
+@keyframes starPulse {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.25);
+  }
+}
+
+.animate-star {
+  animation: starPulse 4.5s ease-in-out infinite;
+}
+
+@keyframes beamRotate {
+  0%,
+  100% {
+    transform: rotate(-8deg) scale(1.08);
+    opacity: 0.38;
+  }
+  50% {
+    transform: rotate(9deg) scale(1.16);
+    opacity: 0.62;
+  }
+}
+
+.animate-beam {
+  animation: beamRotate 15s ease-in-out infinite;
+}
+
+@keyframes rippleExpand {
+  0% {
+    transform: translate(-50%, -50%) scale(0.45);
+    opacity: 0.5;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.55);
+    opacity: 0;
+  }
+}
+
+.animate-ripple {
+  animation: rippleExpand 7s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes dustDrift {
+  0%,
+  100% {
+    transform: translate3d(-10px, 8px, 0) scale(0.9);
+    opacity: 0.2;
+  }
+  50% {
+    transform: translate3d(14px, -18px, 0) scale(1.2);
+    opacity: 0.85;
+  }
+}
+
+.animate-dust {
+  animation: dustDrift 8s ease-in-out infinite;
+}
+
+@keyframes snowFall {
+  0% {
+    transform: translate3d(-8px, -12%, 0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.8;
+  }
+  85% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate3d(14px, 112%, 0);
+    opacity: 0;
+  }
+}
+
+.animate-snow {
+  animation: snowFall 11s linear infinite;
+}
+
+@keyframes horizonBreathe {
+  0%,
+  100% {
+    transform: translateY(6%) scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translateY(-4%) scale(1.08);
+    opacity: 0.85;
+  }
+}
+
+.animate-horizon {
+  animation: horizonBreathe 12s ease-in-out infinite;
+}
+
+@keyframes slideFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-slide-in {
+  animation: slideFadeIn 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes crossFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-fade-in {
+  animation: crossFadeIn 280ms ease-out;
+}

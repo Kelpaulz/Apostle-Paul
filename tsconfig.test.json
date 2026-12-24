@@ -1,0 +1,28 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "lib": ["dom", "esnext"],
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "outDir": ".tmp-test",
+    "rootDir": ".",
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./src/*"]
+    },
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true
+  },
+  "include": [
+    "tests/**/*.ts",
+    "src/lib/bible.ts",
+    "src/lib/mediaStorage.ts",
+    "src/lib/songs.ts",
+    "src/lib/serviceTree.ts",
+    "src/data/bibles.ts",
+    "src/data/songs.ts",
+    "src/data/services.ts",
+    "src/types/presenter.ts"
+  ]
+}
