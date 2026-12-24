@@ -1898,7 +1898,7 @@ export function OperatorConsole() {
       {/* MAIN CONTENT SHELL */}
       <div className="flex-1 min-w-0 flex flex-col overflow-hidden">
         {/* CONSOLIDATED DESKTOP BROADCAST TOP HEADER BAR */}
-        <header className="hidden md:flex shrink-0 h-14 px-4 sm:px-5 items-center justify-between gap-3 border-b border-slate-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 overflow-x-auto">
+        <header className="hidden md:flex relative z-40 shrink-0 h-14 px-4 sm:px-5 items-center justify-between gap-3 border-b border-slate-200 dark:border-neutral-800 bg-white dark:bg-neutral-900">
           <div className="flex items-center gap-2 min-w-0 shrink-0">
             <div className="inline-flex items-center gap-1 rounded-xl bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-800 p-1 shrink-0">
               <select
@@ -2010,7 +2010,7 @@ export function OperatorConsole() {
                   Alert
                 </button>
                 {alertPopoverOpen && (
-                  <div className="absolute right-0 mt-2 w-72 rounded-xl bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-700 shadow-xl p-3 space-y-2.5 z-40">
+                  <div className="absolute right-0 mt-2 w-72 rounded-xl bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-700 shadow-2xl p-3 space-y-2.5 z-50">
                     <div className="text-xs font-semibold text-slate-900 dark:text-white">
                       Audience Alert Lower-Third
                     </div>
@@ -2107,7 +2107,7 @@ export function OperatorConsole() {
               {outputsMenuOpen && (
                 <div
                   role="menu"
-                  className="absolute right-0 mt-1.5 w-56 rounded-xl bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-700 shadow-xl p-1.5 z-40"
+                  className="absolute right-0 mt-1.5 w-56 rounded-xl bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-700 shadow-2xl p-1.5 z-50"
                 >
                   {renderOutputsMenuItems(() => setOutputsMenuOpen(false))}
                 </div>
@@ -2464,7 +2464,7 @@ export function OperatorConsole() {
                     title="Active Item & Program Output"
                     isHidden={Boolean(hiddenSections["live.activeOutput"])}
                     onToggleHidden={toggleSection}
-                    className={`hidden md:flex md:flex-col min-h-0 ${
+                    className={`hidden md:flex md:flex-col min-h-0 transition-all duration-200 ease-out ${
                       hiddenSections["live.slidesGrid"]
                         ? "flex-1"
                         : "shrink-0"
@@ -2486,20 +2486,8 @@ export function OperatorConsole() {
                       </span>
                     }
                   >
-                    <div
-                      className={`flex gap-4 items-stretch ${
-                        hiddenSections["live.slidesGrid"]
-                          ? "flex-col flex-1 min-h-0"
-                          : "flex-col xl:flex-row"
-                      }`}
-                    >
-                      <div
-                        className={`min-w-0 flex flex-col gap-2.5 ${
-                          hiddenSections["live.slidesGrid"]
-                            ? "w-full shrink-0 border-b border-slate-100 dark:border-neutral-800 pb-3"
-                            : "xl:w-60 2xl:w-64 shrink-0 justify-between"
-                        }`}
-                      >
+                    <div className="flex flex-col xl:flex-row gap-4 items-stretch flex-1 min-h-0 transition-all duration-200 ease-out">
+                      <div className="xl:w-60 2xl:w-64 shrink-0 min-w-0 flex flex-col justify-between gap-2.5">
                         <div className="space-y-2">
                           <div className="flex flex-wrap items-center gap-2">
                             {previewLeafCtx?.parentFolderName && (
@@ -2731,10 +2719,10 @@ export function OperatorConsole() {
                         </div>
 
                         <div
-                          className={`aspect-video rounded-xl overflow-hidden border border-slate-300 dark:border-neutral-700 shadow-lg bg-black ${
+                          className={`aspect-video w-full mx-auto rounded-xl overflow-hidden border border-slate-300 dark:border-neutral-700 shadow-lg bg-black transition-all duration-200 ease-out ${
                             hiddenSections["live.slidesGrid"]
-                              ? "w-full max-w-[780px] mx-auto max-h-[calc(100vh-23.5rem)]"
-                              : "w-full max-h-[360px]"
+                              ? "max-w-[780px] max-h-[calc(100vh-18rem)]"
+                              : "max-h-[360px]"
                           }`}
                         >
                           <ProjectionCanvas
@@ -2829,17 +2817,13 @@ export function OperatorConsole() {
                     </div>
                   )}
 
-                  {/* UNIFORM 16:9 SLIDE MINI-CARDS GRID (compact when open, pinned visibly to bottom when collapsed) */}
+                  {/* UNIFORM 16:9 SLIDE MINI-CARDS GRID (smooth collapse animation consistent with all SectionCards) */}
                   <SectionCard
                     sectionKey="live.slidesGrid"
                     title="Slides"
                     isHidden={Boolean(hiddenSections["live.slidesGrid"])}
                     onToggleHidden={toggleSection}
-                    className={
-                      hiddenSections["live.slidesGrid"]
-                        ? "mt-auto shrink-0"
-                        : "flex-1 min-h-0 flex flex-col"
-                    }
+                    className="shrink-0 transition-all duration-200 ease-out"
                     badge={
                       <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 dark:bg-neutral-800 dark:text-neutral-300 text-[11px] font-mono shrink-0">
                         {previewSlides.length > 0

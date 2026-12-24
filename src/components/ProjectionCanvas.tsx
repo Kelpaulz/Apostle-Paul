@@ -348,11 +348,11 @@ export function ProjectionCanvas({
         </>
       )}
 
-      {!customImg && !customVideo && effectiveScrim > 0 && theme.backgroundCss !== "#000000" && (
+      {!customImg && !customVideo && effectiveScrim > 0.2 && theme.backgroundCss !== "#000000" && (
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
-            backgroundColor: `rgba(0, 0, 0, ${(effectiveScrim * 0.65).toFixed(2)})`,
+            backgroundColor: `rgba(0, 0, 0, ${((effectiveScrim - 0.15) * 0.7).toFixed(2)})`,
           }}
         />
       )}
