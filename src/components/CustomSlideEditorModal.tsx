@@ -308,7 +308,7 @@ export function CustomSlideEditorModal({
           <div className="rounded-xl border border-slate-200 dark:border-neutral-800 bg-slate-50 dark:bg-neutral-950 p-3.5 flex flex-wrap items-center justify-between gap-3">
             <div className="space-y-0.5">
               <div className="text-xs font-semibold text-slate-800 dark:text-neutral-100 flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+                <Sparkles className="w-3.5 h-3.5 text-current" />
                 Import Word (.docx) or PowerPoint / Keynote (.pptx)
               </div>
               <p className="text-[11px] text-slate-500 dark:text-neutral-400">
@@ -501,7 +501,7 @@ export function CustomSlideEditorModal({
                       className="flex-1 min-w-0 rounded-lg bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 px-3 py-1.5 text-xs text-slate-800 dark:text-neutral-200 focus:outline-none focus:border-blue-500"
                     />
                     <label className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 border border-slate-200 dark:border-neutral-700 text-xs font-medium text-slate-700 dark:text-neutral-200 cursor-pointer shrink-0">
-                      <ImageIcon className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                      <ImageIcon className="w-3.5 h-3.5 text-current" />
                       Upload
                       <input
                         type="file"

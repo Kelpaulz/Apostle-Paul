@@ -33,6 +33,8 @@ export interface BiblePassageConfig {
   endVerse: number;
   versionId: BibleVersionId;
   parallelVersionId?: BibleVersionId | null;
+  secondaryLayout?: "stacked" | "side-by-side";
+  linesPerSlide?: 2 | 4 | 6;
   versesPerSlide: 1 | 2 | 3;
   cachedVerses?: BibleVerseEntry[];
   cachedParallelVerses?: BibleVerseEntry[];
@@ -131,6 +133,7 @@ export interface CustomSlideDeck {
   kind: "announcement" | "sermon" | "welcome";
   slides: CustomSlidePage[];
   autoAdvanceSeconds?: number;
+  autoAdvanceLoop?: boolean;
   sourceFileName?: string;
 }
 
@@ -198,6 +201,7 @@ export interface ProjectedSlide {
   text: string;
   secondaryText?: string;
   secondaryLabel?: string;
+  secondaryLayout?: "stacked" | "side-by-side";
   reference?: string;
   footer?: string;
   notes?: string;
@@ -242,6 +246,8 @@ export interface DisplaySettings {
   fontScale: number;
   textAlign: "center" | "left";
   overscanPadding: boolean;
+  safeMarginPercent?: number;
+  scrimOpacity?: number;
   showFooter: boolean;
   churchName: string;
   churchSubtitle: string;
@@ -268,6 +274,8 @@ export interface AlertBannerState {
   active: boolean;
   message: string;
   tone: "subtle" | "urgent";
+  autoClearSeconds?: number | null;
+  activatedAt?: number;
 }
 
 export type RemoteCommand =

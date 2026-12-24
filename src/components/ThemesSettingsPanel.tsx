@@ -6,11 +6,13 @@ import {
   Database,
   Download,
   Edit3,
+  Moon,
   Palette,
   Plus,
   RotateCcw,
   Sliders,
   Sparkles,
+  Sun,
   Trash2,
   Upload,
 } from "lucide-react";
@@ -24,6 +26,8 @@ import { ThemeEditorModal } from "./ThemeEditorModal";
 
 interface ThemesSettingsPanelProps {
   display: DisplaySettings;
+  uiMode: "light" | "dark";
+  onChangeUiMode: (mode: "light" | "dark") => void;
   hiddenSections: Record<string, boolean>;
   onToggleSection: (key: string) => void;
   onUpdateDisplay: (patch: Partial<DisplaySettings>) => void;
@@ -34,6 +38,8 @@ interface ThemesSettingsPanelProps {
 
 export function ThemesSettingsPanel({
   display,
+  uiMode,
+  onChangeUiMode,
   hiddenSections,
   onToggleSection,
   onUpdateDisplay,
@@ -47,6 +53,40 @@ export function ThemesSettingsPanel({
   const [editingTheme, setEditingTheme] = useState<ThemePreset | null | "new">(
     null
   );
+  const [cacheStatus, setCacheStatus] = useState<string | null>(null);
+  const [cachingOffline, setCachingOffline] = useState(false);
+
+  const handleCacheOffline = async () => {
+    setCachingOffline(true);
+    setCacheStatus("Caching app & Bible datasets...");
+    try {
+      if ("serviceWorker" in navigator) {
+        const reg = await navigator.serviceWorker.register("/sw.js");
+        await navigator.serviceWorker.ready;
+        reg.active?.postMessage({ type: "WARM_CACHE" });
+      }
+      if ("caches" in window) {
+        const cache = await caches.open("apostle-paul-booth-v1");
+        await Promise.allSettled(
+          [
+            "/",
+            "/projector",
+            "/stage",
+            "/lower-thirds",
+            "/remote",
+            "/icon.svg",
+            "/bibles/kjv.json",
+            "/bibles/lsg1910.json",
+          ].map((u) => cache.add(u))
+        );
+      }
+      setCacheStatus("Ready for offline booth use");
+    } catch {
+      setCacheStatus("Offline cache unavailable in this browser context");
+    } finally {
+      setCachingOffline(false);
+    }
+  };
 
   const customThemes = display.customThemes ?? [];
   const livePresets = THEME_PRESETS.filter((t) => isLiveTheme(t));
@@ -197,11 +237,11 @@ export function ThemesSettingsPanel({
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <SectionCard
         sectionKey="themes.presets"
         title="Live & Custom Sanctuary Themes"
-        icon={<Palette className="w-4 h-4 text-blue-600 dark:text-blue-400" />}
+        icon={<Palette className="w-4 h-4 text-current" />}
         isHidden={Boolean(hiddenSections["themes.presets"])}
         onToggleHidden={onToggleSection}
         headerActions={
@@ -230,12 +270,12 @@ export function ThemesSettingsPanel({
 
         <div className="space-y-2.5">
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/35 text-[11px] font-semibold">
-              <Sparkles className="w-3 h-3" />
-              Live Motion Themes ({livePresets.length})
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-slate-200 bg-slate-100 text-slate-700 dark:bg-neutral-800 dark:text-neutral-200 dark:border-neutral-700 text-[11px] font-semibold">
+              <Sparkles className="w-3 h-3 text-current" />
+              Motion Presets ({livePresets.length})
             </span>
             <span className="text-[11px] text-slate-500 dark:text-neutral-400">
-              Animated offline-ready worship backdrops
+              Animated offline-ready backdrops
             </span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -245,8 +285,8 @@ export function ThemesSettingsPanel({
 
         <div className="space-y-2.5">
           <div className="flex items-center gap-2">
-            <span className="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 border border-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/35 text-[11px] font-semibold">
-              Static & Classic Themes ({staticPresets.length})
+            <span className="px-2 py-0.5 rounded-md border border-slate-200 bg-slate-100 text-slate-700 dark:bg-neutral-800 dark:text-neutral-200 dark:border-neutral-700 text-[11px] font-semibold">
+              Static Presets ({staticPresets.length})
             </span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -274,7 +314,7 @@ export function ThemesSettingsPanel({
                 onClick={() => bgFileRef.current?.click()}
                 className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 border border-slate-200 dark:border-neutral-700 text-xs font-medium text-slate-800 dark:text-neutral-100 shrink-0"
               >
-                <Upload className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                <Upload className="w-3.5 h-3.5 text-current" />
                 Upload Image
               </button>
               <input
@@ -298,18 +338,55 @@ export function ThemesSettingsPanel({
 
       <SectionCard
         sectionKey="themes.typography"
-        title="Typography, Alignment & Display Options"
-        icon={<Sliders className="w-4 h-4 text-sky-600 dark:text-sky-400" />}
+        title="Appearance, Typography & Display Options"
+        icon={<Sliders className="w-4 h-4 text-current" />}
         isHidden={Boolean(hiddenSections["themes.typography"])}
         onToggleHidden={onToggleSection}
       >
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-neutral-800">
+          <div>
+            <div className="text-xs font-medium text-slate-700 dark:text-neutral-200">
+              Operator Console Appearance
+            </div>
+            <div className="text-[11px] text-slate-500 dark:text-neutral-400">
+              Dark booth mode is recommended for low-light sanctuaries.
+            </div>
+          </div>
+          <div className="inline-flex rounded-xl border border-slate-200 dark:border-neutral-700 bg-slate-100 dark:bg-neutral-950 p-1">
+            <button
+              type="button"
+              onClick={() => onChangeUiMode("dark")}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                uiMode === "dark"
+                  ? "bg-white text-slate-900 shadow-sm dark:bg-neutral-800 dark:text-white"
+                  : "text-slate-600 dark:text-neutral-400"
+              }`}
+            >
+              <Moon className="w-3.5 h-3.5" />
+              Dark Booth
+            </button>
+            <button
+              type="button"
+              onClick={() => onChangeUiMode("light")}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                uiMode === "light"
+                  ? "bg-white text-blue-600 shadow-sm dark:bg-neutral-800 dark:text-white"
+                  : "text-slate-600 dark:text-neutral-400"
+              }`}
+            >
+              <Sun className="w-3.5 h-3.5" />
+              Light
+            </button>
+          </div>
+        </div>
+
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <div className="flex items-center justify-between text-xs mb-1.5">
               <span className="text-slate-700 dark:text-neutral-300 font-medium">
                 Text Size Scale
               </span>
-              <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300 font-mono font-semibold">
+              <span className="px-2 py-0.5 rounded-md border border-slate-200 dark:border-neutral-700 bg-slate-50 dark:bg-neutral-950 text-slate-700 dark:text-neutral-300 font-mono text-[11px] font-semibold">
                 {Math.round(display.fontScale * 100)}%
               </span>
             </div>
@@ -321,6 +398,51 @@ export function ThemesSettingsPanel({
               value={display.fontScale}
               onChange={(e) =>
                 onUpdateDisplay({ fontScale: Number(e.target.value) })
+              }
+              className="w-full accent-blue-600"
+            />
+          </div>
+
+          <div>
+            <div className="flex items-center justify-between text-xs mb-1.5">
+              <span className="text-slate-700 dark:text-neutral-300 font-medium">
+                Safe Margin (Overscan)
+              </span>
+              <span className="px-2 py-0.5 rounded-md border border-slate-200 dark:border-neutral-700 bg-slate-50 dark:bg-neutral-950 text-slate-700 dark:text-neutral-300 font-mono text-[11px] font-semibold">
+                {display.safeMarginPercent ?? (display.overscanPadding ? 5 : 2.5)}%
+              </span>
+            </div>
+            <input
+              type="range"
+              min={0}
+              max={8}
+              step={0.5}
+              value={display.safeMarginPercent ?? (display.overscanPadding ? 5 : 2.5)}
+              onChange={(e) => {
+                const v = Number(e.target.value);
+                onUpdateDisplay({ safeMarginPercent: v, overscanPadding: v > 0 });
+              }}
+              className="w-full accent-blue-600"
+            />
+          </div>
+
+          <div>
+            <div className="flex items-center justify-between text-xs mb-1.5">
+              <span className="text-slate-700 dark:text-neutral-300 font-medium">
+                Text Backdrop Scrim / Shadow
+              </span>
+              <span className="px-2 py-0.5 rounded-md border border-slate-200 dark:border-neutral-700 bg-slate-50 dark:bg-neutral-950 text-slate-700 dark:text-neutral-300 font-mono text-[11px] font-semibold">
+                {Math.round((display.scrimOpacity ?? 0.25) * 100)}%
+              </span>
+            </div>
+            <input
+              type="range"
+              min={0}
+              max={0.85}
+              step={0.05}
+              value={display.scrimOpacity ?? 0.25}
+              onChange={(e) =>
+                onUpdateDisplay({ scrimOpacity: Number(e.target.value) })
               }
               className="w-full accent-blue-600"
             />
@@ -497,7 +619,7 @@ export function ThemesSettingsPanel({
                 onClick={() => logoFileRef.current?.click()}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 border border-slate-200 dark:border-neutral-700 text-xs font-medium text-slate-800 dark:text-neutral-100"
               >
-                <Upload className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                <Upload className="w-3.5 h-3.5 text-current" />
                 Upload Logo
               </button>
               <input
@@ -531,10 +653,35 @@ export function ThemesSettingsPanel({
       <SectionCard
         sectionKey="themes.backup"
         title="Offline Storage & Backup"
-        icon={<Database className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />}
+        icon={<Database className="w-4 h-4 text-current" />}
         isHidden={Boolean(hiddenSections["themes.backup"])}
         onToggleHidden={onToggleSection}
       >
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-neutral-800">
+          <div className="space-y-0.5">
+            <div className="text-xs font-medium text-slate-800 dark:text-neutral-200">
+              Offline Booth Cache (PWA)
+            </div>
+            <p className="text-[11px] text-slate-500 dark:text-neutral-400">
+              Pre-cache app routes and bundled Bibles (KJV, LSG1910) so the booth runs without internet.
+            </p>
+            {cacheStatus && (
+              <p className="text-[11px] font-medium text-slate-700 dark:text-neutral-300 pt-0.5">
+                Status: {cacheStatus}
+              </p>
+            )}
+          </div>
+          <button
+            type="button"
+            disabled={cachingOffline}
+            onClick={() => void handleCacheOffline()}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 border border-slate-200 dark:border-neutral-700 text-xs font-medium text-slate-800 dark:text-neutral-100 disabled:opacity-50 shrink-0"
+          >
+            <Download className="w-3.5 h-3.5 text-current" />
+            {cachingOffline ? "Caching..." : "Cache App & Bibles for Offline Booth Use"}
+          </button>
+        </div>
+
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-xs text-slate-500 dark:text-neutral-400">
             All songs, folders, custom themes, services, and settings auto-save locally.
@@ -545,7 +692,7 @@ export function ThemesSettingsPanel({
               onClick={onExportBackup}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 border border-slate-200 dark:border-neutral-700 text-xs font-medium text-slate-800 dark:text-neutral-100"
             >
-              <Download className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+              <Download className="w-3.5 h-3.5 text-current" />
               Export Backup JSON
             </button>
             <button
@@ -553,7 +700,7 @@ export function ThemesSettingsPanel({
               onClick={() => fileRef.current?.click()}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 border border-slate-200 dark:border-neutral-700 text-xs font-medium text-slate-800 dark:text-neutral-100"
             >
-              <Upload className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
+              <Upload className="w-3.5 h-3.5 text-current" />
               Import JSON
             </button>
             <input
@@ -570,9 +717,9 @@ export function ThemesSettingsPanel({
             <button
               type="button"
               onClick={onResetWorkspace}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 dark:bg-rose-500/10 dark:hover:bg-rose-500/20 border border-rose-200 dark:border-rose-500/30 text-xs font-medium text-rose-700 dark:text-rose-300"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 border border-slate-200 dark:border-neutral-700 text-xs font-medium text-slate-700 dark:text-neutral-200"
             >
-              <RotateCcw className="w-3.5 h-3.5" />
+              <RotateCcw className="w-3.5 h-3.5 text-current" />
               Reset Demo Data
             </button>
           </div>

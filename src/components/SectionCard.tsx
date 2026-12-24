@@ -30,10 +30,12 @@ export function SectionCard({
 }: SectionCardProps) {
   return (
     <section
-      className={`rounded-2xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-sm overflow-hidden transition-colors duration-200 ${className}`}
+      className={`rounded-xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-sm transition-colors duration-200 ${
+        className.includes("overflow-visible") ? "" : "overflow-hidden"
+      } ${className}`}
     >
       <div
-        className={`flex items-center justify-between gap-3 px-5 py-3.5 border-b transition-colors duration-200 ${
+        className={`flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 py-3 border-b transition-colors duration-200 ${
           isHidden
             ? "border-transparent"
             : noBodyPadding
@@ -43,17 +45,17 @@ export function SectionCard({
       >
         <div className="flex items-center gap-2 min-w-0">
           {icon}
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-white truncate">
+          <h2 className="text-sm font-semibold text-slate-900 dark:text-white whitespace-nowrap truncate">
             {title}
           </h2>
           {badge}
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center justify-end gap-1.5 shrink-0 max-w-full">
           {headerActions && (
             <div
               aria-hidden={isHidden}
-              className={`flex items-center gap-2 transition-opacity duration-200 ${
+              className={`flex flex-wrap items-center gap-1.5 transition-opacity duration-200 ${
                 isHidden
                   ? "opacity-0 invisible pointer-events-none select-none"
                   : "opacity-100"
@@ -84,14 +86,20 @@ export function SectionCard({
         className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out ${
           isHidden
             ? "grid-rows-[0fr] opacity-0 pointer-events-none"
-            : "grid-rows-[1fr] opacity-100"
+            : `grid-rows-[1fr] opacity-100 ${className.includes("flex-1") ? "flex-1" : ""}`
         }`}
       >
-        <div className="overflow-hidden min-h-0">
+        <div className="overflow-hidden min-h-0 flex flex-col">
           <div
             className={`transition-transform duration-200 ease-out ${
               isHidden ? "-translate-y-1.5" : "translate-y-0"
-            } ${noBodyPadding ? "" : "px-5 pb-5 pt-1 space-y-4"}`}
+            } ${
+              noBodyPadding
+                ? ""
+                : `px-4 sm:px-5 pb-4 sm:pb-5 pt-1 space-y-4 ${
+                    className.includes("flex-1") ? "flex-1 flex flex-col" : ""
+                  }`
+            }`}
           >
             {children}
           </div>

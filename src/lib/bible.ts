@@ -749,11 +749,30 @@ export function buildBibleSlides(
   }
 
   const chunkSize = passage.parallelVersionId ? 1 : passage.versesPerSlide;
+  const maxLines = passage.linesPerSlide;
   const slides: ProjectedSlide[] = [];
   const primaryMeta = getVersionMeta(passage.versionId);
   const parallelMeta = passage.parallelVersionId
     ? getVersionMeta(passage.parallelVersionId)
     : null;
+
+  const wrapIntoLines = (text: string, charsPerLine: number): string[] => {
+    const words = text.split(/\s+/).filter(Boolean);
+    const lines: string[] = [];
+    let current = "";
+    for (const w of words) {
+      if (!current) {
+        current = w;
+      } else if ((current + " " + w).length <= charsPerLine) {
+        current += " " + w;
+      } else {
+        lines.push(current);
+        current = w;
+      }
+    }
+    if (current) lines.push(current);
+    return lines;
+  };
 
   for (let i = 0; i < primaryVerses.length; i += chunkSize) {
     const chunk = primaryVerses.slice(i, i + chunkSize);
@@ -790,24 +809,46 @@ export function buildBibleSlides(
       ? `${primaryMeta.name} / ${parallelMeta.name}`
       : primaryMeta.name;
 
-    slides.push({
-      id: `${itemId}-v-${firstVerse}-${lastVerse}-${passage.versionId}-${passage.parallelVersionId ?? "single"}`,
-      itemId,
-      itemTitle: `${passage.reference} (${versionLabel})`,
-      itemType: isAdhoc ? "adhoc-bible" : "bible",
-      sectionLabel: slideRef,
-      sectionShortLabel: `v.${firstVerse}`,
-      rawText: primaryText,
-      text: primaryText,
-      secondaryText,
-      secondaryLabel: parallelMeta?.name,
-      reference: `${slideRef} · ${primaryMeta.name}`,
-      footer:
-        passage.cachedFooter ||
-        (parallelMeta
-          ? `${primaryMeta.fullName} (${primaryMeta.copyright}) · ${parallelMeta.fullName}`
-          : `${primaryMeta.fullName} · ${primaryMeta.copyright}`),
-      themeOverrideId,
+    const textChunks: string[] =
+      !secondaryText && maxLines && maxLines > 0
+        ? (() => {
+            const wrapped = wrapIntoLines(primaryText.replace(/\n+/g, " "), 46);
+            if (wrapped.length <= maxLines) return [primaryText];
+            const parts: string[] = [];
+            for (let li = 0; li < wrapped.length; li += maxLines) {
+              parts.push(wrapped.slice(li, li + maxLines).join("\n"));
+            }
+            return parts;
+          })()
+        : [primaryText];
+
+    textChunks.forEach((chunkText, partIdx) => {
+      slides.push({
+        id: `${itemId}-v-${firstVerse}-${lastVerse}-${passage.versionId}-${passage.parallelVersionId ?? "single"}-${partIdx}`,
+        itemId,
+        itemTitle: `${passage.reference} (${versionLabel})`,
+        itemType: isAdhoc ? "adhoc-bible" : "bible",
+        sectionLabel:
+          textChunks.length > 1
+            ? `${slideRef} (${partIdx + 1}/${textChunks.length})`
+            : slideRef,
+        sectionShortLabel:
+          textChunks.length > 1
+            ? `v.${firstVerse}.${partIdx + 1}`
+            : `v.${firstVerse}`,
+        rawText: chunkText,
+        text: chunkText,
+        secondaryText,
+        secondaryLabel: parallelMeta?.name,
+        secondaryLayout: passage.secondaryLayout ?? "stacked",
+        reference: `${slideRef} · ${primaryMeta.name}`,
+        footer:
+          passage.cachedFooter ||
+          (parallelMeta
+            ? `${primaryMeta.fullName} (${primaryMeta.copyright}) · ${parallelMeta.fullName}`
+            : `${primaryMeta.fullName} · ${primaryMeta.copyright}`),
+        themeOverrideId,
+      });
     });
   }
 

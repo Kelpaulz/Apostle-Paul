@@ -366,7 +366,7 @@ export function SongEditorModal({ song, onSave, onClose }: SongEditorModalProps)
           <div className="rounded-xl border border-slate-200 dark:border-neutral-800 bg-slate-50 dark:bg-neutral-950 p-3.5">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-neutral-300">
-                <ClipboardPaste className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
+                <ClipboardPaste className="w-4 h-4 text-current shrink-0" />
                 <span>
                   Have lyrics or ChordPro text ready? Auto-split paragraphs &{" "}
                   <code>[Chorus]</code> headings into sections.
@@ -378,7 +378,7 @@ export function SongEditorModal({ song, onSave, onClose }: SongEditorModalProps)
                   onClick={() => fileInputRef.current?.click()}
                   className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 rounded-lg bg-white dark:bg-neutral-800 hover:bg-slate-100 dark:hover:bg-neutral-700 border border-slate-200 dark:border-neutral-700 text-slate-700 dark:text-neutral-100"
                 >
-                  <FileUp className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                  <FileUp className="w-3.5 h-3.5 text-current" />
                   Import .cho / .txt
                 </button>
                 <input
@@ -523,7 +523,7 @@ export function SongEditorModal({ song, onSave, onClose }: SongEditorModalProps)
                     onClick={() => handleAddSection(opt.type)}
                     className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-neutral-800 hover:bg-slate-100 dark:hover:bg-neutral-700 text-xs font-medium text-slate-700 dark:text-neutral-200 border border-slate-200 dark:border-neutral-700"
                   >
-                    <Plus className="w-3 h-3 text-blue-600 dark:text-blue-400" />
+                    <Plus className="w-3 h-3 text-current" />
                     {opt.label}
                   </button>
                 ))}

@@ -5,6 +5,7 @@ import {
   ArrowUpRight,
   Bell,
   BookOpen,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -19,7 +20,6 @@ import {
   Keyboard,
   Languages,
   Monitor,
-  Moon,
   Music,
   Pause,
   Play,
@@ -27,10 +27,11 @@ import {
   Presentation,
   Radio,
   RotateCcw,
+  Search,
   Settings,
   Sliders,
+  SlidersHorizontal,
   Smartphone,
-  Sun,
   Tv,
   X,
 } from "lucide-react";
@@ -106,10 +107,12 @@ import type {
   Song,
 } from "@/types/presenter";
 import { BiblePanel } from "./BiblePanel";
+import { CommandPaletteModal } from "./CommandPaletteModal";
 import { CustomSlideEditorModal } from "./CustomSlideEditorModal";
 import { FolderEditorModal } from "./FolderEditorModal";
 import { LibraryPanel } from "./LibraryPanel";
 import { ProjectionCanvas } from "./ProjectionCanvas";
+import { RunSheetModal } from "./RunSheetModal";
 import { SectionCard } from "./SectionCard";
 import { ServiceOrderTree } from "./ServiceOrderTree";
 import { ServicePlanModal } from "./ServicePlanModal";
@@ -117,20 +120,78 @@ import { SongEditorModal } from "./SongEditorModal";
 import { ThemesSettingsPanel } from "./ThemesSettingsPanel";
 
 type NavSection = "slides" | "bible" | "library" | "tools" | "themes";
+type MobileLiveTab = "order" | "slides" | "bible" | "library";
 type UiColorMode = "light" | "dark";
 
 const UI_THEME_STORAGE_KEY = "church-presenter:ui-mode:v1";
 const HIDDEN_SECTIONS_STORAGE_KEY = "apostle-paul:hidden-sections:v1";
 
+function getSlideHeaderTone(slide: ProjectedSlide): {
+  label: string;
+  barClass: string;
+  dotClass: string;
+} {
+  const rawLabel = (slide.sectionLabel ?? slide.reference ?? "Slide").trim();
+  const lower = rawLabel.toLowerCase();
+
+  if (slide.itemType === "bible" || slide.itemType === "adhoc-bible") {
+    return {
+      label: rawLabel || "Scripture",
+      barClass:
+        "bg-emerald-100/90 text-emerald-900 border-emerald-200 dark:bg-emerald-950/90 dark:text-emerald-300 dark:border-emerald-800/70",
+      dotClass: "bg-emerald-500",
+    };
+  }
+  if (lower.startsWith("chorus")) {
+    return {
+      label: rawLabel,
+      barClass:
+        "bg-amber-100/90 text-amber-900 border-amber-200 dark:bg-amber-950/90 dark:text-amber-300 dark:border-amber-800/70",
+      dotClass: "bg-amber-500",
+    };
+  }
+  if (lower.startsWith("bridge")) {
+    return {
+      label: rawLabel,
+      barClass:
+        "bg-violet-100/90 text-violet-900 border-violet-200 dark:bg-violet-950/90 dark:text-violet-300 dark:border-violet-800/70",
+      dotClass: "bg-violet-500",
+    };
+  }
+  if (lower.startsWith("verse") || lower.startsWith("stanza")) {
+    return {
+      label: rawLabel,
+      barClass:
+        "bg-sky-100/90 text-sky-900 border-sky-200 dark:bg-sky-950/90 dark:text-sky-300 dark:border-sky-800/70",
+      dotClass: "bg-sky-500",
+    };
+  }
+  if (
+    lower.startsWith("pre-chorus") ||
+    lower.startsWith("tag") ||
+    lower.startsWith("intro") ||
+    lower.startsWith("outro") ||
+    lower.startsWith("ending")
+  ) {
+    return {
+      label: rawLabel,
+      barClass:
+        "bg-rose-100/90 text-rose-900 border-rose-200 dark:bg-rose-950/90 dark:text-rose-300 dark:border-rose-800/70",
+      dotClass: "bg-rose-500",
+    };
+  }
+  return {
+    label: rawLabel || "Slide",
+    barClass:
+      "bg-slate-200/80 text-slate-800 border-slate-300/80 dark:bg-neutral-800 dark:text-neutral-200 dark:border-neutral-700",
+    dotClass: "bg-slate-500 dark:bg-neutral-400",
+  };
+}
+
 const SECTION_META: Record<
-  NavSection,
+  Exclude<NavSection, "slides">,
   { title: string; subtitle: string }
 > = {
-  slides: {
-    title: "Live Service",
-    subtitle:
-      "Organize folders, jump directly to song sections or scripture, import Word/PowerPoint decks, and control the audience screen.",
-  },
   bible: {
     title: "Bible Lookup",
     subtitle:
@@ -149,13 +210,13 @@ const SECTION_META: Record<
   themes: {
     title: "Settings & Themes",
     subtitle:
-      "Customize sanctuary projection themes, live motion backdrops, typography, welcome slides, and JSON backups.",
+      "Customize appearance, sanctuary projection themes, live motion backdrops, typography, and backups.",
   },
 };
 
 export function OperatorConsole() {
   const [hydrated, setHydrated] = useState(false);
-  const [uiMode, setUiMode] = useState<UiColorMode>("light");
+  const [uiMode, setUiMode] = useState<UiColorMode>("dark");
 
   // Persistent workspace state
   const [songs, setSongs] = useState<Song[]>(INITIAL_SONGS);
@@ -208,6 +269,9 @@ export function OperatorConsole() {
 
   // Announcement auto-advance loop
   const [autoLoopActive, setAutoLoopActive] = useState<boolean>(false);
+  const [autoAdvanceInterval, setAutoAdvanceInterval] = useState<5 | 8 | 12 | 15>(8);
+  const [autoAdvanceLoop, setAutoAdvanceLoop] = useState<boolean>(true);
+  const [alertAutoClear, setAlertAutoClear] = useState<15 | 30 | null>(30);
 
   // Modals & Drag state
   const [editingSong, setEditingSong] = useState<Song | null | "new">(null);
@@ -223,6 +287,13 @@ export function OperatorConsole() {
   >(null);
   const [showShortcutsModal, setShowShortcutsModal] = useState(false);
   const [showServiceModal, setShowServiceModal] = useState(false);
+  const [showCommandPalette, setShowCommandPalette] = useState(false);
+  const [showRunSheetModal, setShowRunSheetModal] = useState(false);
+  const [alertPopoverOpen, setAlertPopoverOpen] = useState(false);
+  const [outputsMenuOpen, setOutputsMenuOpen] = useState(false);
+  const [itemPropsOpen, setItemPropsOpen] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [mobileLiveTab, setMobileLiveTab] = useState<MobileLiveTab>("slides");
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [undoAction, setUndoAction] = useState<{
     label: string;
@@ -239,8 +310,63 @@ export function OperatorConsole() {
   const channelRef = useRef<BroadcastChannel | null>(null);
   const bibleInputRef = useRef<HTMLInputElement | null>(null);
   const docImportInputRef = useRef<HTMLInputElement | null>(null);
+  const outputsMenuRef = useRef<HTMLDivElement | null>(null);
+  const alertMenuRef = useRef<HTMLDivElement | null>(null);
+  const itemPropsRef = useRef<HTMLDivElement | null>(null);
   const latestSyncStateRef = useRef<LiveSyncState | null>(null);
   const quotaWarnedRef = useRef(false);
+  const projectorWindowOpenedRef = useRef(false);
+
+  // Close header dropdowns / popovers on outside click
+  useEffect(() => {
+    const handlePointerDown = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (
+        outputsMenuOpen &&
+        outputsMenuRef.current &&
+        !outputsMenuRef.current.contains(target)
+      ) {
+        setOutputsMenuOpen(false);
+      }
+      if (
+        alertPopoverOpen &&
+        alertMenuRef.current &&
+        !alertMenuRef.current.contains(target)
+      ) {
+        setAlertPopoverOpen(false);
+      }
+      if (
+        itemPropsOpen &&
+        itemPropsRef.current &&
+        !itemPropsRef.current.contains(target)
+      ) {
+        setItemPropsOpen(false);
+      }
+    };
+    window.addEventListener("mousedown", handlePointerDown);
+    return () => window.removeEventListener("mousedown", handlePointerDown);
+  }, [outputsMenuOpen, alertPopoverOpen, itemPropsOpen]);
+
+  // Session Guard: warn before accidentally closing/refreshing during live service
+  useEffect(() => {
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (instantLive || projectorWindowOpenedRef.current) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [instantLive]);
+
+  // Auto-clear audience alert banner after configured duration
+  useEffect(() => {
+    if (!alert.active || !alert.autoClearSeconds) return;
+    const t = setTimeout(() => {
+      setAlert((prev) => ({ ...prev, active: false }));
+    }, alert.autoClearSeconds * 1000);
+    return () => clearTimeout(t);
+  }, [alert.active, alert.autoClearSeconds, alert.activatedAt]);
 
   const showToast = useCallback(
     (
@@ -277,7 +403,8 @@ export function OperatorConsole() {
       setUiMode(savedUiMode);
       document.documentElement.classList.toggle("dark", savedUiMode === "dark");
     } else {
-      document.documentElement.classList.remove("dark");
+      setUiMode("dark");
+      document.documentElement.classList.add("dark");
     }
 
     try {
@@ -570,20 +697,40 @@ export function OperatorConsole() {
 
   useEffect(() => {
     if (!autoLoopActive) return;
-    const activeDeck =
-      liveServiceItem?.type === "custom" ? liveServiceItem.deck : null;
-    const delaySec = activeDeck?.autoAdvanceSeconds || 8;
+    const delaySec = autoAdvanceInterval;
     if (liveSlides.length <= 1) return;
 
     const interval = setInterval(() => {
-      setLiveSlideIndex((prev) => (prev + 1) % liveSlides.length);
+      setLiveSlideIndex((prev) => {
+        const next = prev + 1;
+        if (next >= liveSlides.length) {
+          if (!autoAdvanceLoop) {
+            setAutoLoopActive(false);
+            return prev;
+          }
+          return 0;
+        }
+        return next;
+      });
       if (instantLive) {
-        setPreviewSlideIndex((prev) => (prev + 1) % liveSlides.length);
+        setPreviewSlideIndex((prev) => {
+          const next = prev + 1;
+          if (next >= liveSlides.length) {
+            return autoAdvanceLoop ? 0 : prev;
+          }
+          return next;
+        });
       }
     }, delaySec * 1000);
 
     return () => clearInterval(interval);
-  }, [autoLoopActive, liveServiceItem, liveSlides.length, instantLive]);
+  }, [
+    autoLoopActive,
+    autoAdvanceInterval,
+    autoAdvanceLoop,
+    liveSlides.length,
+    instantLive,
+  ]);
 
   const selectServiceItem = useCallback(
     (itemId: string) => {
@@ -702,8 +849,7 @@ export function OperatorConsole() {
 
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setActiveTab("bible");
-        setTimeout(() => bibleInputRef.current?.focus(), 40);
+        setShowCommandPalette((v) => !v);
         return;
       }
 
@@ -712,7 +858,9 @@ export function OperatorConsole() {
         editingSong ||
         editingCustomDeck ||
         editingFolder ||
-        showServiceModal
+        showServiceModal ||
+        showCommandPalette ||
+        showRunSheetModal
       ) {
         return;
       }
@@ -759,6 +907,9 @@ export function OperatorConsole() {
     editingSong,
     editingCustomDeck,
     editingFolder,
+    showServiceModal,
+    showCommandPalette,
+    showRunSheetModal,
     previewSlides.length,
     selectSlideAt,
   ]);
@@ -1382,6 +1533,9 @@ export function OperatorConsole() {
   };
 
   const openDisplayWindow = (path: string, name: string) => {
+    if (path === "/projector" || path === "/stage") {
+      projectorWindowOpenedRef.current = true;
+    }
     const win = window.open(
       path,
       name,
@@ -1430,13 +1584,97 @@ export function OperatorConsole() {
     return flattenedLeaves.findIndex((leaf) => leaf.item.id === previewItemId);
   }, [flattenedLeaves, previewItemId]);
 
-  const sectionMeta = SECTION_META[activeTab];
+  const sectionMeta = activeTab === "slides" ? null : SECTION_META[activeTab];
+
+  const renderOutputsMenuItems = (onDone?: () => void) => (
+    <>
+      <button
+        type="button"
+        onClick={() => {
+          openDisplayWindow("/projector", "ChurchProjector");
+          onDone?.();
+        }}
+        className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-100 dark:text-neutral-200 dark:hover:bg-neutral-800 transition"
+      >
+        <span className="flex items-center gap-2.5">
+          <Monitor className="w-4 h-4 text-current" />
+          Projector Window
+        </span>
+        <ArrowUpRight className="w-3.5 h-3.5 text-slate-400" />
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          openDisplayWindow("/stage", "ChurchStageMonitor");
+          onDone?.();
+        }}
+        className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-100 dark:text-neutral-200 dark:hover:bg-neutral-800 transition"
+      >
+        <span className="flex items-center gap-2.5">
+          <Presentation className="w-4 h-4 text-current" />
+          Stage Monitor
+        </span>
+        <ArrowUpRight className="w-3.5 h-3.5 text-slate-400" />
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          openDisplayWindow("/lower-thirds", "ChurchLowerThirds");
+          onDone?.();
+        }}
+        className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-100 dark:text-neutral-200 dark:hover:bg-neutral-800 transition"
+      >
+        <span className="flex items-center gap-2.5">
+          <FileText className="w-4 h-4 text-current" />
+          OBS Lower-3rds
+        </span>
+        <ArrowUpRight className="w-3.5 h-3.5 text-slate-400" />
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          openDisplayWindow("/remote", "ApostlePaulRemote");
+          onDone?.();
+        }}
+        className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-100 dark:text-neutral-200 dark:hover:bg-neutral-800 transition"
+      >
+        <span className="flex items-center gap-2.5">
+          <Smartphone className="w-4 h-4 text-current" />
+          LAN Remote
+        </span>
+        <ArrowUpRight className="w-3.5 h-3.5 text-slate-400" />
+      </button>
+      <div className="my-1 border-t border-slate-100 dark:border-neutral-800" />
+      <button
+        type="button"
+        onClick={() => {
+          setShowShortcutsModal(true);
+          onDone?.();
+        }}
+        className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 dark:text-neutral-300 dark:hover:bg-neutral-800 transition"
+      >
+        <span className="flex items-center gap-2.5">
+          <HelpCircle className="w-4 h-4 text-slate-400" />
+          Keyboard Shortcuts
+        </span>
+        <kbd className="text-[10px] text-slate-400 font-mono">?</kbd>
+      </button>
+    </>
+  );
+
+  const navItems = [
+    { id: "slides" as const, label: "Live Service", icon: Presentation },
+    { id: "bible" as const, label: "Bible Lookup", icon: BookOpen },
+    { id: "library" as const, label: "Song Library", icon: Music },
+    { id: "tools" as const, label: "Service Tools", icon: Sliders },
+    { id: "themes" as const, label: "Settings & Themes", icon: Settings },
+  ];
 
   return (
     <div className="h-screen flex bg-slate-50 dark:bg-neutral-950 text-slate-900 dark:text-neutral-100 overflow-hidden">
-      {/* LEFT NAVIGATION RAIL */}
-      <aside className="w-60 shrink-0 border-r border-slate-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 flex flex-col justify-between p-4">
-        <div className="space-y-6">
+      {/* DESKTOP LEFT NAVIGATION RAIL */}
+      <aside className="hidden md:flex w-52 lg:w-56 shrink-0 border-r border-slate-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 flex-col justify-between p-3.5">
+        <div className="space-y-5">
           <div className="flex items-center gap-2.5 px-2 pt-1">
             <div className="w-8 h-8 rounded-lg bg-slate-900 text-white dark:bg-white dark:text-neutral-950 border border-slate-900 dark:border-white flex items-center justify-center shadow-sm font-extrabold text-xs tracking-tight shrink-0">
               AP
@@ -1447,15 +1685,7 @@ export function OperatorConsole() {
           </div>
 
           <nav className="space-y-1">
-            {(
-              [
-                { id: "slides", label: "Live Service", icon: Presentation },
-                { id: "bible", label: "Bible Lookup", icon: BookOpen },
-                { id: "library", label: "Song Library", icon: Music },
-                { id: "tools", label: "Service Tools", icon: Sliders },
-                { id: "themes", label: "Settings & Themes", icon: Settings },
-              ] as const
-            ).map((item) => {
+            {navItems.map((item) => {
               const Icon = item.icon;
               const active = activeTab === item.id;
               return (
@@ -1470,11 +1700,11 @@ export function OperatorConsole() {
                   }`}
                 >
                   <span className="flex items-center gap-2.5">
-                    <Icon className="w-4 h-4" />
-                    {item.label}
+                    <Icon className="w-4 h-4 shrink-0" />
+                    <span className="truncate">{item.label}</span>
                   </span>
                   {item.id === "tools" && (countdown.active || alert.active) && (
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
                   )}
                 </button>
               );
@@ -1482,846 +1712,1293 @@ export function OperatorConsole() {
           </nav>
         </div>
 
-        <div className="space-y-3 pt-4 border-t border-slate-100 dark:border-neutral-800">
-          <div className="space-y-1">
-            <button
-              type="button"
-              onClick={() => openDisplayWindow("/projector", "ChurchProjector")}
-              className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-neutral-300 dark:hover:bg-neutral-800/60 dark:hover:text-white transition"
-            >
-              <span className="flex items-center gap-2.5">
-                <Monitor className="w-4 h-4 text-amber-500 dark:text-amber-400" />
-                Projector Window
-              </span>
-              <ArrowUpRight className="w-3.5 h-3.5 text-slate-400" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => openDisplayWindow("/stage", "ChurchStageMonitor")}
-              className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-neutral-300 dark:hover:bg-neutral-800/60 dark:hover:text-white transition"
-            >
-              <span className="flex items-center gap-2.5">
-                <Presentation className="w-4 h-4 text-sky-500 dark:text-sky-400" />
-                Stage Monitor
-              </span>
-              <ArrowUpRight className="w-3.5 h-3.5 text-slate-400" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => openDisplayWindow("/lower-thirds", "ChurchLowerThirds")}
-              className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-neutral-300 dark:hover:bg-neutral-800/60 dark:hover:text-white transition"
-            >
-              <span className="flex items-center gap-2.5">
-                <FileText className="w-4 h-4 text-emerald-500 dark:text-emerald-400" />
-                OBS Lower-3rds
-              </span>
-              <ArrowUpRight className="w-3.5 h-3.5 text-slate-400" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => openDisplayWindow("/remote", "ApostlePaulRemote")}
-              className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-neutral-300 dark:hover:bg-neutral-800/60 dark:hover:text-white transition"
-            >
-              <span className="flex items-center gap-2.5">
-                <Smartphone className="w-4 h-4 text-violet-500 dark:text-violet-400" />
-                LAN Remote
-              </span>
-              <ArrowUpRight className="w-3.5 h-3.5 text-slate-400" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setShowShortcutsModal(true)}
-              className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-neutral-300 dark:hover:bg-neutral-800/60 dark:hover:text-white transition"
-            >
-              <span className="flex items-center gap-2.5">
-                <HelpCircle className="w-4 h-4 text-slate-400" />
-                Shortcuts
-              </span>
-              <kbd className="text-[10px] text-slate-400 font-mono">?</kbd>
-            </button>
-          </div>
-
-          <div className="grid grid-cols-2 rounded-xl bg-slate-100 dark:bg-neutral-950 p-1 border border-slate-200/80 dark:border-neutral-800">
-            <button
-              type="button"
-              onClick={() => setAndPersistUiMode("light")}
-              className={`flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-semibold transition ${
-                uiMode === "light"
-                  ? "bg-white text-slate-900 shadow-sm"
-                  : "text-neutral-400 hover:text-white"
+        <div className="pt-3 border-t border-slate-100 dark:border-neutral-800 px-2 flex items-center justify-between text-[11px] text-slate-400 dark:text-neutral-500">
+          <span className="inline-flex items-center gap-1.5">
+            <span
+              className={`w-1.5 h-1.5 rounded-full ${
+                panicMode === "black"
+                  ? "bg-rose-500"
+                  : panicMode !== "none"
+                    ? "bg-amber-500"
+                    : "bg-emerald-500"
               }`}
-            >
-              <Sun className="w-3.5 h-3.5 text-amber-500" />
-              Light
-            </button>
-            <button
-              type="button"
-              onClick={() => setAndPersistUiMode("dark")}
-              className={`flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-semibold transition ${
-                uiMode === "dark"
-                  ? "bg-neutral-800 text-white shadow-sm"
-                  : "text-slate-500 hover:text-slate-900"
-              }`}
-            >
-              <Moon className="w-3.5 h-3.5 text-neutral-300" />
-              Dark
-            </button>
-          </div>
+            />
+            {panicMode === "none" ? "On Air Ready" : `Override: ${panicMode}`}
+          </span>
+          <span className="font-mono uppercase">{uiMode}</span>
         </div>
       </aside>
 
-      {/* MAIN CONTENT CANVAS */}
-      <div
-        className="flex-1 min-w-0 overflow-y-auto"
-        style={{ overflowAnchor: "none", scrollbarGutter: "stable" }}
-      >
-        <div className="max-w-[1360px] mx-auto px-6 pt-6 pb-28 space-y-5">
-          <header className="flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-                {sectionMeta.title}
-              </h1>
-              <p className="text-xs text-slate-500 dark:text-neutral-400 mt-1">
-                {sectionMeta.subtitle}
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex items-center gap-1 rounded-xl bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 p-1 shadow-sm">
-                <select
-                  value={activeService?.id ?? ""}
-                  onChange={(e) => switchActiveService(e.target.value)}
-                  aria-label="Active Service Plan"
-                  className="bg-transparent px-2.5 py-1 text-xs font-semibold text-slate-800 dark:text-white focus:outline-none"
-                >
-                  {services.map((svc) => (
-                    <option
-                      key={svc.id}
-                      value={svc.id}
-                      className="bg-white dark:bg-neutral-900"
-                    >
-                      {svc.title}
-                    </option>
-                  ))}
-                </select>
+      {/* MOBILE SLIDE-OVER NAVIGATION DRAWER */}
+      {mobileNavOpen && (
+        <div className="fixed inset-0 z-50 md:hidden flex">
+          <div
+            className="fixed inset-0 bg-black/60 backdrop-blur-xs"
+            onClick={() => setMobileNavOpen(false)}
+          />
+          <div className="relative z-10 w-72 max-w-[82vw] bg-white dark:bg-neutral-900 border-r border-slate-200 dark:border-neutral-800 h-full flex flex-col justify-between p-4 shadow-2xl overflow-y-auto">
+            <div className="space-y-5">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-slate-900 text-white dark:bg-white dark:text-neutral-950 flex items-center justify-center font-extrabold text-xs">
+                    AP
+                  </div>
+                  <span className="text-sm font-bold text-slate-900 dark:text-white">
+                    Apostle Paul
+                  </span>
+                </div>
                 <button
                   type="button"
-                  onClick={() => setShowServiceModal(true)}
-                  title="Manage & Create Service Plans"
-                  className="inline-flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-neutral-800 text-xs font-medium text-slate-600 dark:text-neutral-300"
+                  onClick={() => setMobileNavOpen(false)}
+                  aria-label="Close navigation menu"
+                  className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:text-neutral-400 dark:hover:bg-neutral-800 min-h-[44px] min-w-[44px] flex items-center justify-center"
                 >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Manage</span>
+                  <X className="w-5 h-5" />
                 </button>
               </div>
 
-              <div className="inline-flex items-center rounded-xl bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 p-1 gap-1 shadow-sm">
+              <div className="space-y-1">
+                <div className="px-2 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-neutral-500 mb-1">
+                  Console Views
+                </div>
+                {navItems.map((item) => {
+                  const Icon = item.icon;
+                  const active = activeTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        setActiveTab(item.id);
+                        setMobileNavOpen(false);
+                      }}
+                      className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold transition min-h-[44px] ${
+                        active
+                          ? "bg-blue-50 text-blue-600 dark:bg-neutral-800 dark:text-white"
+                          : "text-slate-700 hover:bg-slate-100 dark:text-neutral-300 dark:hover:bg-neutral-800/70"
+                      }`}
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <Icon className="w-4 h-4" />
+                        {item.label}
+                      </span>
+                      {item.id === "tools" && (countdown.active || alert.active) && (
+                        <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="pt-3 border-t border-slate-100 dark:border-neutral-800 space-y-1">
+                <div className="px-2 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-neutral-500 mb-1">
+                  Booth Controls
+                </div>
                 <button
                   type="button"
-                  onClick={() => togglePanic("black")}
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
-                    panicMode === "black"
-                      ? "bg-rose-600 text-white"
-                      : "text-slate-600 dark:text-neutral-300 hover:bg-slate-100 dark:hover:bg-neutral-800"
-                  }`}
-                  title="Black Out Screen (B)"
+                  onClick={() => {
+                    setMobileNavOpen(false);
+                    setShowCommandPalette(true);
+                  }}
+                  className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-100 dark:text-neutral-200 dark:hover:bg-neutral-800 min-h-[44px]"
                 >
-                  <EyeOff className="w-3.5 h-3.5" />
-                  Black
+                  <span className="flex items-center gap-2.5">
+                    <Search className="w-4 h-4 text-current" />
+                    Quick Jump
+                  </span>
+                  <kbd className="text-[10px] font-mono text-slate-400">⌘K</kbd>
                 </button>
                 <button
                   type="button"
-                  onClick={() => togglePanic("clear")}
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
-                    panicMode === "clear"
-                      ? "bg-amber-500 text-neutral-950"
-                      : "text-slate-600 dark:text-neutral-300 hover:bg-slate-100 dark:hover:bg-neutral-800"
-                  }`}
-                  title="Clear Text / Keep Background (C)"
+                  onClick={() => {
+                    setMobileNavOpen(false);
+                    setShowServiceModal(true);
+                  }}
+                  className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-100 dark:text-neutral-200 dark:hover:bg-neutral-800 min-h-[44px]"
                 >
-                  <Eye className="w-3.5 h-3.5" />
-                  Clear
+                  <Plus className="w-4 h-4 text-current" />
+                  Manage Services
                 </button>
                 <button
                   type="button"
-                  onClick={() => togglePanic("logo")}
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
+                  onClick={() => {
+                    setMobileNavOpen(false);
+                    setShowRunSheetModal(true);
+                  }}
+                  className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-100 dark:text-neutral-200 dark:hover:bg-neutral-800 min-h-[44px]"
+                >
+                  <FileText className="w-4 h-4 text-current" />
+                  Export Run Sheet
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    togglePanic("logo");
+                    setMobileNavOpen(false);
+                  }}
+                  className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium min-h-[44px] ${
                     panicMode === "logo"
                       ? "bg-blue-600 text-white"
-                      : "text-slate-600 dark:text-neutral-300 hover:bg-slate-100 dark:hover:bg-neutral-800"
+                      : "text-slate-700 hover:bg-slate-100 dark:text-neutral-200 dark:hover:bg-neutral-800"
                   }`}
-                  title="Welcome / Church Logo Slide (L)"
                 >
-                  <Tv className="w-3.5 h-3.5" />
-                  Logo
+                  <Tv className="w-4 h-4 text-current" />
+                  Logo Slide Override
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileNavOpen(false);
+                    setActiveTab("tools");
+                  }}
+                  className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium min-h-[44px] ${
+                    alert.active
+                      ? "bg-rose-600 text-white"
+                      : "text-slate-700 hover:bg-slate-100 dark:text-neutral-200 dark:hover:bg-neutral-800"
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <Bell className="w-4 h-4 text-current" />
+                    Audience Alert
+                  </span>
+                  {alert.active && (
+                    <span className="text-[10px] uppercase font-bold">On Air</span>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setInstantLive((v) => !v);
+                    setMobileNavOpen(false);
+                  }}
+                  className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium min-h-[44px] ${
+                    instantLive
+                      ? "bg-slate-900 text-white dark:bg-white dark:text-neutral-950"
+                      : "text-slate-700 hover:bg-slate-100 dark:text-neutral-200 dark:hover:bg-neutral-800"
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <Radio className="w-4 h-4 text-current" />
+                    {instantLive ? "Instant Live" : "Staged Preview"}
+                  </span>
                 </button>
               </div>
 
+              <div className="pt-3 border-t border-slate-100 dark:border-neutral-800 space-y-0.5">
+                <div className="px-2 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-neutral-500 mb-1">
+                  Outputs
+                </div>
+                {renderOutputsMenuItems(() => setMobileNavOpen(false))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MAIN CONTENT SHELL */}
+      <div className="flex-1 min-w-0 flex flex-col overflow-hidden">
+        {/* CONSOLIDATED DESKTOP BROADCAST TOP HEADER BAR */}
+        <header className="hidden md:flex shrink-0 h-14 px-4 sm:px-5 items-center justify-between gap-3 border-b border-slate-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 overflow-x-auto">
+          <div className="flex items-center gap-2 min-w-0 shrink-0">
+            <div className="inline-flex items-center gap-1 rounded-xl bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-800 p-1 shrink-0">
+              <select
+                value={activeService?.id ?? ""}
+                onChange={(e) => switchActiveService(e.target.value)}
+                aria-label="Active Service Plan"
+                className="bg-transparent px-2 py-1 text-xs font-semibold text-slate-800 dark:text-white focus:outline-none max-w-[200px] truncate shrink-0"
+              >
+                {services.map((svc) => (
+                  <option
+                    key={svc.id}
+                    value={svc.id}
+                    className="bg-white dark:bg-neutral-900"
+                  >
+                    {svc.title}
+                  </option>
+                ))}
+              </select>
               <button
                 type="button"
-                onClick={() => setInstantLive((v) => !v)}
-                className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border shadow-sm transition ${
-                  instantLive
-                    ? "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/40"
-                    : "bg-sky-50 text-sky-800 border-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/40"
-                }`}
-                title="Toggle Instant Live vs Staged Preview"
+                onClick={() => setShowServiceModal(true)}
+                title="Manage & Create Service Plans"
+                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-slate-200/70 dark:hover:bg-neutral-800 text-xs font-medium text-slate-600 dark:text-neutral-300 shrink-0 whitespace-nowrap"
               >
-                <Radio className="w-3.5 h-3.5" />
-                {instantLive ? "Instant Live" : "Staged Preview"}
+                <Plus className="w-3.5 h-3.5 text-current" />
+                <span className="hidden xl:inline">Manage</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowRunSheetModal(true)}
+                title="Export Service Run Sheet & CCLI Summary"
+                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-slate-200/70 dark:hover:bg-neutral-800 text-xs font-medium text-slate-600 dark:text-neutral-300 shrink-0 whitespace-nowrap"
+              >
+                <FileText className="w-3.5 h-3.5 text-current" />
+                <span className="hidden 2xl:inline">Run Sheet</span>
               </button>
             </div>
-          </header>
 
-          {activeTab === "slides" && (
-            <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
-              {/* LEFT CARD: Folder-Based Service Order */}
-              <SectionCard
-                sectionKey="live.serviceOrder"
-                title="Service Order"
-                noBodyPadding
-                badge={
-                  <span
-                    title={`${serviceFolders.length} folders · ${flattenedLeaves.length} items`}
-                    className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 dark:bg-neutral-800 dark:text-neutral-300 text-[11px] font-medium whitespace-nowrap shrink-0"
-                  >
-                    {flattenedLeaves.length} item
-                    {flattenedLeaves.length === 1 ? "" : "s"}
-                  </span>
-                }
-                headerActions={
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setEditingFolder({ mode: "create", parentFolderId: null })
-                    }
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 dark:text-white dark:border-neutral-700 text-xs font-semibold transition"
-                  >
-                    <FolderPlus className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-                    + Folder
-                  </button>
-                }
-                isHidden={Boolean(hiddenSections["live.serviceOrder"])}
-                onToggleHidden={toggleSection}
-                className="xl:col-span-4"
+            <button
+              type="button"
+              onClick={() => setShowCommandPalette(true)}
+              title="Quick Jump & Instant Scripture (Cmd/Ctrl + K)"
+              className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-800 text-xs text-slate-500 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-white transition shrink-0 whitespace-nowrap"
+            >
+              <Search className="w-3.5 h-3.5 text-current" />
+              <span>Quick Jump</span>
+              <kbd className="text-[10px] font-mono px-1 py-0.2 rounded border border-slate-200 dark:border-neutral-700">
+                ⌘K
+              </kbd>
+            </button>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            {/* Screen Override Toggles */}
+            <div className="inline-flex items-center rounded-xl bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-800 p-1 gap-0.5">
+              <button
+                type="button"
+                onClick={() => togglePanic("black")}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
+                  panicMode === "black"
+                    ? "bg-rose-600 text-white shadow-sm"
+                    : "text-slate-600 dark:text-neutral-300 hover:bg-slate-200/70 dark:hover:bg-neutral-800"
+                }`}
+                title="Black Out Screen (B)"
               >
-                <div className="max-h-[calc(100vh-305px)] overflow-y-auto p-3">
-                  <ServiceOrderTree
-                    nodes={activeService?.items ?? []}
-                    songs={songs}
-                    previewItemId={previewItemId}
-                    liveItemId={liveItemId}
-                    targetFolderId={targetFolderId}
-                    draggedNodeId={draggedNodeId}
-                    onSelectTargetFolder={(folderId) =>
-                      setTargetFolderId(folderId)
-                    }
-                    onToggleFolder={handleToggleFolder}
-                    onSelectLeaf={(item, parentFolderId) => {
-                      if (parentFolderId !== null) {
-                        setTargetFolderId(parentFolderId);
-                      }
-                      selectServiceItem(item.id);
-                    }}
-                    onEditFolder={(folder) =>
-                      setEditingFolder({ mode: "edit", folder })
-                    }
-                    onCreateSubfolder={(parentFolderId) =>
-                      setEditingFolder({ mode: "create", parentFolderId })
-                    }
-                    onQuickAddInFolder={handleQuickAddInFolder}
-                    onMoveStep={handleMoveNodeStep}
-                    onDeleteNode={handleRemoveNode}
-                    onDragStartNode={(nodeId) => setDraggedNodeId(nodeId)}
-                    onDropOnNode={handleDropOnNode}
-                  />
-                </div>
+                <EyeOff className="w-3.5 h-3.5 text-current" />
+                Black
+              </button>
+              <button
+                type="button"
+                onClick={() => togglePanic("clear")}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
+                  panicMode === "clear"
+                    ? "bg-blue-600 text-white shadow-sm"
+                    : "text-slate-600 dark:text-neutral-300 hover:bg-slate-200/70 dark:hover:bg-neutral-800"
+                }`}
+                title="Clear Text / Keep Background (C)"
+              >
+                <Eye className="w-3.5 h-3.5 text-current" />
+                Clear
+              </button>
+              <button
+                type="button"
+                onClick={() => togglePanic("logo")}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
+                  panicMode === "logo"
+                    ? "bg-blue-600 text-white shadow-sm"
+                    : "text-slate-600 dark:text-neutral-300 hover:bg-slate-200/70 dark:hover:bg-neutral-800"
+                }`}
+                title="Welcome / Church Logo Slide (L)"
+              >
+                <Tv className="w-3.5 h-3.5 text-current" />
+                Logo
+              </button>
 
-                <div className="p-3 border-t border-slate-100 dark:border-neutral-800 space-y-2 bg-slate-50/70 dark:bg-neutral-950 rounded-b-2xl">
-                  <div className="flex items-center justify-between gap-2 text-[11px]">
-                    <span className="text-slate-500 dark:text-neutral-400 inline-flex items-center gap-1 shrink-0">
-                      <Folder className="w-3 h-3 text-amber-500 dark:text-amber-400" />
-                      Adding into:
-                    </span>
-                    <select
-                      value={targetFolderId ?? ""}
-                      onChange={(e) => setTargetFolderId(e.target.value || null)}
-                      aria-label="Target folder for new items"
-                      className="min-w-0 flex-1 rounded-lg bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-700 px-2 py-1 text-[11px] font-medium text-slate-800 dark:text-white focus:outline-none focus:border-blue-500"
-                    >
-                      {serviceFolders.map((f) => (
-                        <option key={f.id} value={f.id}>
-                          {"— ".repeat(f.depth)}
-                          {f.name}
-                        </option>
-                      ))}
-                      <option value="">Service Root</option>
-                    </select>
+              {/* Audience Alert Popover */}
+              <div ref={alertMenuRef} className="relative">
+                <button
+                  type="button"
+                  onClick={() => setAlertPopoverOpen((v) => !v)}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
+                    alert.active
+                      ? "bg-rose-600 text-white shadow-sm"
+                      : "text-slate-600 dark:text-neutral-300 hover:bg-slate-200/70 dark:hover:bg-neutral-800"
+                  }`}
+                  title="Send Lower-Third Alert Ticker"
+                >
+                  <Bell className="w-3.5 h-3.5 text-current" />
+                  Alert
+                </button>
+                {alertPopoverOpen && (
+                  <div className="absolute right-0 mt-2 w-72 rounded-xl bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-700 shadow-xl p-3 space-y-2.5 z-40">
+                    <div className="text-xs font-semibold text-slate-900 dark:text-white">
+                      Audience Alert Lower-Third
+                    </div>
+                    <input
+                      type="text"
+                      value={alertDraft}
+                      onChange={(e) => setAlertDraft(e.target.value)}
+                      placeholder="e.g. Parent #104 needed in Nursery"
+                      className="w-full rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-2.5 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                    />
+                    <div className="flex items-center justify-between gap-2 text-[11px]">
+                      <span className="text-slate-500 dark:text-neutral-400">
+                        Auto-Clear:
+                      </span>
+                      <div className="inline-flex rounded-lg border border-slate-200 dark:border-neutral-700 bg-slate-50 dark:bg-neutral-950 p-0.5">
+                        {([15, 30, null] as const).map((sec) => (
+                          <button
+                            key={sec ?? "manual"}
+                            type="button"
+                            onClick={() => setAlertAutoClear(sec)}
+                            className={`px-2 py-0.5 rounded text-[11px] font-medium ${
+                              alertAutoClear === sec
+                                ? "bg-white dark:bg-neutral-800 text-slate-900 dark:text-white shadow-xs"
+                                : "text-slate-500 dark:text-neutral-400"
+                            }`}
+                          >
+                            {sec ? `${sec}s` : "Manual"}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-between gap-2 pt-1">
+                      <select
+                        value={alert.tone}
+                        onChange={(e) =>
+                          setAlert((prev) => ({
+                            ...prev,
+                            tone: e.target.value as "subtle" | "urgent",
+                          }))
+                        }
+                        aria-label="Alert tone"
+                        className="rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-2 py-1 text-xs text-slate-900 dark:text-white"
+                      >
+                        <option value="subtle">Subtle</option>
+                        <option value="urgent">High Visibility</option>
+                      </select>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAlert((prev) => ({
+                            ...prev,
+                            active: !prev.active,
+                            message: alertDraft.trim(),
+                            autoClearSeconds: alertAutoClear,
+                            activatedAt: Date.now(),
+                          }));
+                          setAlertPopoverOpen(false);
+                        }}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${
+                          alert.active
+                            ? "bg-rose-600 text-white"
+                            : "bg-blue-600 hover:bg-blue-700 text-white"
+                        }`}
+                      >
+                        {alert.active ? "Hide Alert" : "Show Alert"}
+                      </button>
+                    </div>
                   </div>
+                )}
+              </div>
+            </div>
 
-                  <div className="grid grid-cols-4 gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab("library")}
-                      className="inline-flex items-center justify-center gap-1 py-1.5 px-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 dark:bg-neutral-800 dark:hover:bg-neutral-700 dark:border-neutral-700 dark:text-amber-300 text-[11px] font-medium"
-                    >
-                      <Music className="w-3 h-3" />
-                      Song
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab("bible")}
-                      className="inline-flex items-center justify-center gap-1 py-1.5 px-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 dark:bg-neutral-800 dark:hover:bg-neutral-700 dark:border-neutral-700 dark:text-sky-300 text-[11px] font-medium"
-                    >
-                      <BookOpen className="w-3 h-3" />
-                      Bible
-                    </button>
+            {/* Outputs Dropdown */}
+            <div ref={outputsMenuRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setOutputsMenuOpen((v) => !v)}
+                aria-expanded={outputsMenuOpen}
+                aria-haspopup="menu"
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+                  outputsMenuOpen
+                    ? "bg-slate-100 border-slate-300 text-slate-900 dark:bg-neutral-800 dark:border-neutral-600 dark:text-white"
+                    : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100 dark:bg-neutral-950 dark:border-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-800"
+                }`}
+              >
+                <Monitor className="w-3.5 h-3.5 text-current" />
+                Outputs
+                <ChevronDown
+                  className={`w-3.5 h-3.5 text-current transition-transform ${
+                    outputsMenuOpen ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+              {outputsMenuOpen && (
+                <div
+                  role="menu"
+                  className="absolute right-0 mt-1.5 w-56 rounded-xl bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-700 shadow-xl p-1.5 z-40"
+                >
+                  {renderOutputsMenuItems(() => setOutputsMenuOpen(false))}
+                </div>
+              )}
+            </div>
+
+            {/* Instant Live Toggle */}
+            <button
+              type="button"
+              onClick={() => setInstantLive((v) => !v)}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+                instantLive
+                  ? "bg-slate-900 text-white border-slate-900 dark:bg-white dark:text-neutral-950 dark:border-white"
+                  : "bg-slate-50 text-slate-700 border-slate-200 dark:bg-neutral-950 dark:text-neutral-300 dark:border-neutral-800"
+              }`}
+              title="Toggle Instant Live vs Staged Preview"
+            >
+              <Radio className="w-3.5 h-3.5 text-current" />
+              <span className="hidden lg:inline">
+                {instantLive ? "Instant Live" : "Staged Preview"}
+              </span>
+              <span className="lg:hidden">{instantLive ? "Live" : "Staged"}</span>
+            </button>
+          </div>
+        </header>
+
+        {/* COMPACT MOBILE TOP BAR (< 768px): [AP ▾] [Service ▾] [Black] [Clear] */}
+        <header className="flex md:hidden shrink-0 h-13 px-3 py-2 items-center justify-between gap-2 border-b border-slate-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 overflow-hidden">
+          <div className="flex items-center gap-2 min-w-0 flex-1">
+            <button
+              type="button"
+              onClick={() => setMobileNavOpen((v) => !v)}
+              aria-label="Toggle navigation & tools menu"
+              aria-expanded={mobileNavOpen}
+              className="inline-flex items-center gap-1 px-2 h-8 rounded-lg bg-slate-900 text-white dark:bg-white dark:text-neutral-950 font-extrabold text-[11px] shrink-0 active:scale-[0.98] transition"
+            >
+              <span>AP</span>
+              <ChevronDown
+                className={`w-3 h-3 text-current transition-transform ${
+                  mobileNavOpen ? "rotate-180" : ""
+                }`}
+              />
+            </button>
+            <select
+              value={activeService?.id ?? ""}
+              onChange={(e) => switchActiveService(e.target.value)}
+              aria-label="Active Service Plan"
+              className="min-w-0 flex-1 truncate bg-transparent text-xs font-bold text-slate-900 dark:text-white focus:outline-none"
+            >
+              {services.map((svc) => (
+                <option
+                  key={svc.id}
+                  value={svc.id}
+                  className="bg-white dark:bg-neutral-900"
+                >
+                  {svc.title}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => togglePanic("black")}
+              className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition ${
+                panicMode === "black"
+                  ? "bg-rose-600 text-white border-rose-600"
+                  : "bg-slate-50 text-slate-700 border-slate-200 dark:bg-neutral-950 dark:text-neutral-200 dark:border-neutral-700"
+              }`}
+            >
+              Black
+            </button>
+            <button
+              type="button"
+              onClick={() => togglePanic("clear")}
+              className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition ${
+                panicMode === "clear"
+                  ? "bg-blue-600 text-white border-blue-600"
+                  : "bg-slate-50 text-slate-700 border-slate-200 dark:bg-neutral-950 dark:text-neutral-200 dark:border-neutral-700"
+              }`}
+            >
+              Clear
+            </button>
+          </div>
+        </header>
+
+        {/* PINNED COMPACT MOBILE 16:9 PREVIEW + NEXT STRIP + TAB SWITCHER (< 768px, Live Service only) */}
+        {activeTab === "slides" && (
+          <div className="md:hidden shrink-0 border-b border-slate-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 px-3 pt-2.5 pb-2 space-y-2">
+            <div className="flex items-start gap-2.5">
+              <div className="w-36 shrink-0">
+                <div className="aspect-video w-full rounded-lg overflow-hidden border border-slate-300 dark:border-neutral-700 bg-black relative">
+                  <ProjectionCanvas
+                    slide={currentLiveSlide}
+                    panicMode={panicMode}
+                    display={display}
+                    countdown={countdown}
+                    alert={alert}
+                  />
+                  <span
+                    className={`absolute top-1 left-1 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider ${
+                      panicMode === "black"
+                        ? "bg-rose-600 text-white"
+                        : panicMode !== "none"
+                          ? "bg-amber-500 text-neutral-950"
+                          : "bg-emerald-500 text-neutral-950"
+                    }`}
+                  >
+                    {panicMode === "none" ? "PGM" : panicMode}
+                  </span>
+                </div>
+              </div>
+              <div className="min-w-0 flex-1 flex flex-col justify-between gap-1.5">
+                <div className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                  {previewItemId === "adhoc-bible" && adhocBible
+                    ? adhocBible.reference
+                    : previewServiceItem
+                      ? getServiceItemTitle(previewServiceItem, songs)
+                      : "Select item"}
+                </div>
+                <div className="rounded-md bg-slate-50 dark:bg-neutral-950 border border-slate-200/80 dark:border-neutral-800 px-2 py-1 text-[10px] text-slate-600 dark:text-neutral-300 overflow-hidden">
+                  <p className="line-clamp-2 leading-tight">
+                    <span className="font-bold uppercase tracking-wider text-slate-400 mr-1">
+                      Next:
+                    </span>
+                    {nextLiveSlide
+                      ? `${nextLiveSlide.sectionShortLabel ?? nextLiveSlide.reference ?? ""} ${nextLiveSlide.text}`
+                      : "End of item"}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-4 gap-1 rounded-xl bg-slate-100 dark:bg-neutral-950 p-1 border border-slate-200/80 dark:border-neutral-800">
+              {(
+                [
+                  { id: "slides", label: "Slides" },
+                  { id: "order", label: "Service" },
+                  { id: "bible", label: "Bible" },
+                  { id: "library", label: "Songs" },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setMobileLiveTab(tab.id)}
+                  className={`py-1.5 rounded-lg text-[11px] font-semibold transition ${
+                    mobileLiveTab === tab.id
+                      ? "bg-white text-blue-600 shadow-sm dark:bg-neutral-800 dark:text-white"
+                      : "text-slate-600 dark:text-neutral-400"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* SCROLLABLE WORKSPACE BODY */}
+        <div
+          className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden"
+          style={{ overflowAnchor: "none", scrollbarGutter: "stable" }}
+        >
+          <div className="w-full px-3 sm:px-5 pt-4 pb-24 md:pb-6 space-y-4">
+            {sectionMeta && (
+              <div className="pb-1">
+                <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+                  {sectionMeta.title}
+                </h1>
+                <p className="text-xs text-slate-500 dark:text-neutral-400 mt-0.5">
+                  {sectionMeta.subtitle}
+                </p>
+              </div>
+            )}
+
+            {activeTab === "slides" && (
+              <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-4 items-stretch lg:h-[calc(100vh-5.5rem)]">
+                {/* LEFT COLUMN: Folder-Based Service Order (always open, uniform card) */}
+                <section
+                  className={`rounded-xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-sm overflow-hidden flex flex-col ${
+                    mobileLiveTab === "order" ? "flex" : "hidden lg:flex"
+                  }`}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-slate-100 dark:border-neutral-800 shrink-0">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <h2 className="text-sm font-semibold text-slate-900 dark:text-white truncate">
+                        Service Order
+                      </h2>
+                      <span
+                        title={`${serviceFolders.length} folders · ${flattenedLeaves.length} items`}
+                        className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 dark:bg-neutral-800 dark:text-neutral-300 text-[11px] font-medium whitespace-nowrap shrink-0"
+                      >
+                        {flattenedLeaves.length} item
+                        {flattenedLeaves.length === 1 ? "" : "s"}
+                      </span>
+                    </div>
                     <button
                       type="button"
                       onClick={() =>
+                        setEditingFolder({ mode: "create", parentFolderId: null })
+                      }
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 dark:text-white dark:border-neutral-700 text-xs font-semibold transition shrink-0"
+                    >
+                      <FolderPlus className="w-3.5 h-3.5 text-current" />
+                      + Folder
+                    </button>
+                  </div>
+
+                  <div className="flex-1 min-h-0 max-h-[calc(100vh-220px)] lg:max-h-none overflow-y-auto p-3">
+                    <ServiceOrderTree
+                      nodes={activeService?.items ?? []}
+                      songs={songs}
+                      previewItemId={previewItemId}
+                      liveItemId={liveItemId}
+                      targetFolderId={targetFolderId}
+                      draggedNodeId={draggedNodeId}
+                      onSelectTargetFolder={(folderId) =>
+                        setTargetFolderId(folderId)
+                      }
+                      onToggleFolder={handleToggleFolder}
+                      onSelectLeaf={(item, parentFolderId) => {
+                        if (parentFolderId !== null) {
+                          setTargetFolderId(parentFolderId);
+                        }
+                        selectServiceItem(item.id);
+                        setMobileLiveTab("slides");
+                      }}
+                      onEditFolder={(folder) =>
+                        setEditingFolder({ mode: "edit", folder })
+                      }
+                      onCreateSubfolder={(parentFolderId) =>
+                        setEditingFolder({ mode: "create", parentFolderId })
+                      }
+                      onQuickAddInFolder={handleQuickAddInFolder}
+                      onMoveStep={handleMoveNodeStep}
+                      onDeleteNode={handleRemoveNode}
+                      onDragStartNode={(nodeId) => setDraggedNodeId(nodeId)}
+                      onDropOnNode={handleDropOnNode}
+                    />
+                  </div>
+
+                  <div className="p-2.5 border-t border-slate-100 dark:border-neutral-800 bg-slate-50/70 dark:bg-neutral-950 shrink-0">
+                    <div className="grid grid-cols-4 gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab("library")}
+                        className="inline-flex items-center justify-center gap-1 py-1.5 px-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 dark:bg-neutral-800 dark:hover:bg-neutral-700 dark:border-neutral-700 dark:text-neutral-200 text-[11px] font-medium"
+                      >
+                        <Music className="w-3 h-3 text-current" />
+                        Song
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab("bible")}
+                        className="inline-flex items-center justify-center gap-1 py-1.5 px-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 dark:bg-neutral-800 dark:hover:bg-neutral-700 dark:border-neutral-700 dark:text-neutral-200 text-[11px] font-medium"
+                      >
+                        <BookOpen className="w-3 h-3 text-current" />
+                        Bible
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setEditingCustomDeck({
+                            itemId: "new",
+                            folderId: targetFolderId,
+                            deck: null,
+                          })
+                        }
+                        className="inline-flex items-center justify-center gap-1 py-1.5 px-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 dark:bg-neutral-800 dark:hover:bg-neutral-700 dark:border-neutral-700 dark:text-neutral-200 text-[11px] font-medium"
+                      >
+                        <Presentation className="w-3 h-3" />
+                        Slides
+                      </button>
+                      <button
+                        type="button"
+                        disabled={importingDoc}
+                        onClick={() => docImportInputRef.current?.click()}
+                        title="Import .docx (Word) or .pptx (PowerPoint / Keynote)"
+                        className="inline-flex items-center justify-center gap-1 py-1.5 px-1.5 rounded-lg bg-violet-50 hover:bg-violet-100 border border-violet-200 text-violet-800 dark:bg-neutral-800 dark:hover:bg-neutral-700 dark:border-neutral-700 dark:text-violet-300 text-[11px] font-medium disabled:opacity-50"
+                      >
+                        <FileUp className="w-3 h-3" />
+                        {importingDoc ? "..." : "Import"}
+                      </button>
+                      <input
+                        ref={docImportInputRef}
+                        type="file"
+                        accept=".docx,.pptx,.ppsx"
+                        className="hidden"
+                        onChange={(e) => {
+                          const f = e.target.files?.[0];
+                          if (f) handleQuickImportDocument(f);
+                          e.target.value = "";
+                        }}
+                      />
+                    </div>
+                  </div>
+                </section>
+
+                {/* MOBILE-ONLY BIBLE & SONGS TABS */}
+                {mobileLiveTab === "bible" && (
+                  <div className="md:hidden col-span-1">
+                    <BiblePanel
+                      inputRef={bibleInputRef}
+                      folders={serviceFolders}
+                      targetFolderId={targetFolderId}
+                      onChangeTargetFolder={setTargetFolderId}
+                      onProjectNow={(cfg) => {
+                        handleProjectBibleNow(cfg);
+                        setMobileLiveTab("slides");
+                      }}
+                      onAddToService={handleAddBibleToService}
+                      hiddenSections={hiddenSections}
+                      onToggleSection={toggleSection}
+                    />
+                  </div>
+                )}
+
+                {mobileLiveTab === "library" && (
+                  <div className="md:hidden col-span-1">
+                    <LibraryPanel
+                      songs={songs}
+                      folders={serviceFolders}
+                      targetFolderId={targetFolderId}
+                      onChangeTargetFolder={setTargetFolderId}
+                      onCreateSong={() => setEditingSong("new")}
+                      onEditSong={(song) => setEditingSong(song)}
+                      onDuplicateSong={handleDuplicateSong}
+                      onDeleteSong={handleDeleteSong}
+                      onAddSongToService={handleAddSongToService}
+                      onCreateCustomDeck={() =>
                         setEditingCustomDeck({
                           itemId: "new",
                           folderId: targetFolderId,
                           deck: null,
                         })
                       }
-                      className="inline-flex items-center justify-center gap-1 py-1.5 px-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 dark:bg-neutral-800 dark:hover:bg-neutral-700 dark:border-neutral-700 dark:text-emerald-300 text-[11px] font-medium"
-                    >
-                      <Presentation className="w-3 h-3" />
-                      Slides
-                    </button>
-                    <button
-                      type="button"
-                      disabled={importingDoc}
-                      onClick={() => docImportInputRef.current?.click()}
-                      title="Import .docx (Word) or .pptx (PowerPoint / Keynote)"
-                      className="inline-flex items-center justify-center gap-1 py-1.5 px-1.5 rounded-lg bg-violet-50 hover:bg-violet-100 border border-violet-200 text-violet-800 dark:bg-neutral-800 dark:hover:bg-neutral-700 dark:border-neutral-700 dark:text-violet-300 text-[11px] font-medium disabled:opacity-50"
-                    >
-                      <FileUp className="w-3 h-3" />
-                      {importingDoc ? "..." : "Import"}
-                    </button>
-                    <input
-                      ref={docImportInputRef}
-                      type="file"
-                      accept=".docx,.pptx,.ppsx"
-                      className="hidden"
-                      onChange={(e) => {
-                        const f = e.target.files?.[0];
-                        if (f) handleQuickImportDocument(f);
-                        e.target.value = "";
-                      }}
+                      onImportSongs={handleImportSongs}
+                      hiddenSections={hiddenSections}
+                      onToggleSection={toggleSection}
                     />
                   </div>
-                </div>
-              </SectionCard>
+                )}
 
-              {/* RIGHT AREA: Calm Stacked Cards */}
-              <div className="xl:col-span-8 space-y-5">
-                <SectionCard
-                  sectionKey="live.activeOutput"
-                  title="Active Item & Output"
-                  isHidden={Boolean(hiddenSections["live.activeOutput"])}
-                  onToggleHidden={toggleSection}
+                {/* RIGHT AREA: Program/Next Console + Uniform 16:9 Slide Grid */}
+                <div
+                  className={`min-w-0 min-h-0 flex flex-col gap-4 ${
+                    mobileLiveTab === "slides" ? "flex" : "hidden lg:flex"
+                  }`}
                 >
-                  <div className="flex flex-col md:flex-row gap-5 items-stretch">
-                    <div className="flex-1 min-w-0 flex flex-col justify-between gap-3">
-                      <div className="space-y-2">
-                        <div className="flex flex-wrap items-center gap-2">
-                          {previewLeafCtx?.parentFolderName && (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/35 text-[11px] font-semibold">
-                              <Folder className="w-3 h-3" />
-                              {previewLeafCtx.parentFolderName}
-                            </span>
-                          )}
-                          {previewItemId === "adhoc-bible" && (
-                            <span className="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 border border-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/35 text-[11px] font-semibold">
-                              Spontaneous Lookup
-                            </span>
-                          )}
-                          {activeSongObj?.key && (
-                            <span className="px-2 py-0.5 rounded-full bg-violet-100 text-violet-800 border border-violet-200 dark:bg-violet-500/15 dark:text-violet-300 dark:border-violet-500/35 text-[11px] font-semibold">
-                              Key {activeSongObj.key}
-                            </span>
-                          )}
-                          {previewServiceItem?.type === "custom" &&
-                            previewServiceItem.deck.sourceFileName && (
-                              <span className="px-2 py-0.5 rounded-full bg-violet-100 text-violet-800 border border-violet-200 dark:bg-violet-500/15 dark:text-violet-300 dark:border-violet-500/35 text-[11px] font-semibold">
-                                Imported: {previewServiceItem.deck.sourceFileName}
+                  <SectionCard
+                    sectionKey="live.activeOutput"
+                    title="Active Item & Program Output"
+                    isHidden={Boolean(hiddenSections["live.activeOutput"])}
+                    onToggleHidden={toggleSection}
+                    className={`hidden md:flex md:flex-col min-h-0 ${
+                      hiddenSections["live.slidesGrid"]
+                        ? "flex-1"
+                        : "shrink-0"
+                    }`}
+                    headerActions={
+                      <span
+                        className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border shrink-0 ${
+                          panicMode === "black"
+                            ? "bg-rose-600 text-white border-rose-600"
+                            : "bg-slate-100 text-slate-700 border-slate-200 dark:bg-neutral-800 dark:text-neutral-200 dark:border-neutral-700"
+                        }`}
+                      >
+                        <span
+                          className={`w-1.5 h-1.5 rounded-full ${
+                            panicMode === "black" ? "bg-white" : "bg-current"
+                          }`}
+                        />
+                        {panicMode === "none" ? "On Air" : `Override: ${panicMode}`}
+                      </span>
+                    }
+                  >
+                    <div
+                      className={`flex gap-4 items-stretch ${
+                        hiddenSections["live.slidesGrid"]
+                          ? "flex-col flex-1 min-h-0"
+                          : "flex-col xl:flex-row"
+                      }`}
+                    >
+                      <div
+                        className={`min-w-0 flex flex-col gap-2.5 ${
+                          hiddenSections["live.slidesGrid"]
+                            ? "w-full shrink-0 border-b border-slate-100 dark:border-neutral-800 pb-3"
+                            : "xl:w-60 2xl:w-64 shrink-0 justify-between"
+                        }`}
+                      >
+                        <div className="space-y-2">
+                          <div className="flex flex-wrap items-center gap-2">
+                            {previewLeafCtx?.parentFolderName && (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-slate-200 bg-slate-100 text-slate-700 dark:bg-neutral-800 dark:text-neutral-300 dark:border-neutral-700 text-[11px] font-medium">
+                                <Folder className="w-3 h-3 text-current" />
+                                {previewLeafCtx.parentFolderName}
                               </span>
                             )}
-                        </div>
-
-                        <h2 className="text-lg font-bold text-slate-900 dark:text-white leading-snug">
-                          {previewItemId === "adhoc-bible" && adhocBible
-                            ? `Quick Scripture: ${adhocBible.reference}`
-                            : previewServiceItem
-                              ? getServiceItemTitle(previewServiceItem, songs)
-                              : "Select an item from Service Order"}
-                        </h2>
-
-                        {activeSongObj && (
-                          <p className="text-xs text-slate-500 dark:text-neutral-400">
-                            {activeSongObj.author}
-                            {activeSongObj.tempo ? ` · ${activeSongObj.tempo} BPM` : ""}
-                            {activeSongObj.notes
-                              ? ` · Cue: ${activeSongObj.notes}`
-                              : ""}
-                          </p>
-                        )}
-                      </div>
-
-                      <div className="flex flex-wrap items-center gap-2">
-                        {previewServiceItem && (
-                          <>
-                            {serviceFolders.length > 0 && (
-                              <select
-                                value={previewLeafCtx?.parentFolderId ?? ""}
-                                onChange={(e) =>
-                                  handleMoveActiveItemToFolder(
-                                    e.target.value || null
-                                  )
-                                }
-                                title="Move item to folder"
-                                aria-label="Move item to folder"
-                                className="rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-2.5 py-1.5 text-xs text-slate-700 dark:text-neutral-200 focus:outline-none focus:border-blue-500"
-                              >
-                                {serviceFolders.map((f) => (
-                                  <option key={f.id} value={f.id}>
-                                    Folder: {f.name}
-                                  </option>
-                                ))}
-                                <option value="">Service Root</option>
-                              </select>
+                            {previewItemId === "adhoc-bible" && (
+                              <span className="px-2 py-0.5 rounded-md border border-slate-200 bg-slate-100 text-slate-700 dark:bg-neutral-800 dark:text-neutral-300 dark:border-neutral-700 text-[11px] font-medium">
+                                Spontaneous Lookup
+                              </span>
                             )}
-                            <select
-                              value={previewServiceItem.themeOverrideId ?? ""}
-                              onChange={(e) =>
-                                handleSetActiveItemTheme(e.target.value || null)
-                              }
-                              title="Customize theme for this item"
-                              aria-label="Item theme override"
-                              className="rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-2.5 py-1.5 text-xs text-slate-700 dark:text-neutral-200 focus:outline-none focus:border-blue-500"
-                            >
-                              <option value="">
-                                {previewSlides.some((s) => s.richLayout)
-                                  ? "Theme: Original Slide Design"
-                                  : "Theme: Inherit"}
-                              </option>
-                              {getAllThemes(display.customThemes).map((t) => (
-                                <option key={t.id} value={t.id}>
-                                  Theme: {t.name}
-                                  {isLiveTheme(t) ? " (Live)" : ""}
-                                </option>
-                              ))}
-                            </select>
-                          </>
-                        )}
-
-                        {activeSongObj && (
-                          <>
-                            <div className="inline-flex items-center rounded-lg border border-slate-200 dark:border-neutral-700 bg-slate-50 dark:bg-neutral-950 p-0.5">
-                              <button
-                                type="button"
-                                onClick={() => handleTransposeActiveSong(-1)}
-                                title="Transpose song key down 1 semitone"
-                                className="px-2 py-1 rounded text-xs font-bold text-slate-700 dark:text-neutral-200 hover:bg-slate-200 dark:hover:bg-neutral-800"
-                              >
-                                −1 Key
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => handleTransposeActiveSong(1)}
-                                title="Transpose song key up 1 semitone"
-                                className="px-2 py-1 rounded text-xs font-bold text-slate-700 dark:text-neutral-200 hover:bg-slate-200 dark:hover:bg-neutral-800"
-                              >
-                                +1 Key
-                              </button>
-                            </div>
-                            <button
-                              type="button"
-                              onClick={() => setEditingSong(activeSongObj)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-xs font-medium text-slate-800 dark:text-neutral-100 border border-slate-200 dark:border-neutral-700"
-                            >
-                              <Edit3 className="w-3.5 h-3.5" />
-                              Edit Song
-                            </button>
-                          </>
-                        )}
-
-                        {previewServiceItem?.type === "custom" && (
-                          <>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setEditingCustomDeck({
-                                  itemId: previewServiceItem.id,
-                                  deck: previewServiceItem.deck,
-                                })
-                              }
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-xs font-medium text-slate-800 dark:text-neutral-100 border border-slate-200 dark:border-neutral-700"
-                            >
-                              <Edit3 className="w-3.5 h-3.5" />
-                              Edit Slides
-                            </button>
-                            {previewSlides.length > 1 && (
-                              <button
-                                type="button"
-                                onClick={() => setAutoLoopActive((v) => !v)}
-                                className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border ${
-                                  autoLoopActive
-                                    ? "bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-500/20 dark:text-emerald-300 dark:border-emerald-500/40"
-                                    : "bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200 dark:bg-neutral-800 dark:text-neutral-200 dark:border-neutral-700"
-                                }`}
-                              >
-                                {autoLoopActive ? (
-                                  <Pause className="w-3.5 h-3.5" />
-                                ) : (
-                                  <Play className="w-3.5 h-3.5" />
-                                )}
-                                {autoLoopActive ? "Looping" : "Auto-Loop"}
-                              </button>
+                            {activeSongObj?.key && (
+                              <span className="px-2 py-0.5 rounded-md border border-slate-200 bg-slate-100 text-slate-700 dark:bg-neutral-800 dark:text-neutral-300 dark:border-neutral-700 text-[11px] font-mono font-semibold">
+                                Key {activeSongObj.key}
+                              </span>
                             )}
-                          </>
-                        )}
-                      </div>
-
-                      {uniqueSongSectionJumps.length > 0 && (
-                        <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100 dark:border-neutral-800">
-                          <span className="text-[11px] text-slate-500 dark:text-neutral-400 mr-1">
-                            Jump:
-                          </span>
-                          {uniqueSongSectionJumps.map((jump) => {
-                            const activeJump =
-                              previewSlides[clampedPreviewIndex]?.sectionId ===
-                              jump.sectionId;
-                            return (
-                              <button
-                                key={jump.sectionId}
-                                type="button"
-                                onClick={() => selectSlideAt(jump.slideIndex)}
-                                className={`px-2.5 py-1 rounded-lg text-xs font-bold border transition ${
-                                  activeJump
-                                    ? "bg-blue-600 text-white border-blue-600 dark:bg-white dark:text-neutral-950 dark:border-white shadow-sm"
-                                    : "bg-slate-50 text-slate-700 border-slate-200 hover:border-blue-300 dark:bg-neutral-950 dark:text-neutral-200 dark:border-neutral-700 dark:hover:border-neutral-500"
-                                }`}
-                              >
-                                {jump.shortLabel}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      )}
-
-                      {activeBiblePassage && (
-                        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-neutral-800">
-                          <div className="inline-flex flex-wrap rounded-xl bg-slate-100 dark:bg-neutral-950 p-1 border border-slate-200/80 dark:border-neutral-800">
-                            {getAllBibleVersions().map((ver) => (
-                              <button
-                                key={ver.id}
-                                type="button"
-                                onClick={() =>
-                                  handleUpdateActiveBibleConfig({
-                                    versionId: ver.id,
-                                  })
-                                }
-                                className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
-                                  activeBiblePassage.versionId === ver.id
-                                    ? "bg-white text-blue-600 shadow-sm dark:bg-neutral-800 dark:text-white"
-                                    : "text-slate-600 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-white"
-                                }`}
-                              >
-                                {ver.name}
-                              </button>
-                            ))}
+                            {previewServiceItem?.type === "custom" &&
+                              previewServiceItem.deck.sourceFileName && (
+                                <span className="px-2 py-0.5 rounded-md border border-slate-200 bg-slate-100 text-slate-700 dark:bg-neutral-800 dark:text-neutral-300 dark:border-neutral-700 text-[11px] font-medium">
+                                  Imported: {previewServiceItem.deck.sourceFileName}
+                                </span>
+                              )}
                           </div>
 
-                          <label className="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-neutral-300">
-                            <Languages className="w-3.5 h-3.5 text-sky-500" />
-                            <select
-                              value={activeBiblePassage.parallelVersionId ?? ""}
-                              onChange={(e) =>
-                                handleUpdateActiveBibleConfig({
-                                  parallelVersionId: e.target.value
-                                    ? (e.target.value as BibleVersionId)
-                                    : null,
-                                })
-                              }
-                              className="rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-2 py-1 text-xs text-slate-900 dark:text-white"
-                            >
-                              <option value="">Single Language</option>
-                              {getAllBibleVersions()
-                                .filter(
-                                  (v) => v.id !== activeBiblePassage.versionId
-                                )
-                                .map((v) => (
-                                  <option key={v.id} value={v.id}>
-                                    + {v.name}
-                                  </option>
-                                ))}
-                            </select>
-                          </label>
-                        </div>
-                      )}
-                    </div>
+                          <h2 className="text-lg font-bold text-slate-900 dark:text-white leading-snug">
+                            {previewItemId === "adhoc-bible" && adhocBible
+                              ? `Quick Scripture: ${adhocBible.reference}`
+                              : previewServiceItem
+                                ? getServiceItemTitle(previewServiceItem, songs)
+                                : "Select an item from Service Order"}
+                          </h2>
 
-                    <div className="w-full md:w-72 shrink-0 flex flex-col gap-2">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-semibold text-slate-700 dark:text-neutral-300">
-                          Audience Output
-                        </span>
-                        <span
-                          className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold border ${
-                            panicMode === "black"
-                              ? "bg-rose-100 text-rose-800 border-rose-200 dark:bg-rose-500/20 dark:text-rose-300 dark:border-rose-500/35"
-                              : panicMode !== "none"
-                                ? "bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-500/20 dark:text-amber-300 dark:border-amber-500/35"
-                                : "bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-500/20 dark:text-emerald-300 dark:border-emerald-500/35"
-                          }`}
-                        >
-                          <span
-                            className={`w-1.5 h-1.5 rounded-full ${
-                              panicMode === "black"
-                                ? "bg-rose-500"
-                                : panicMode !== "none"
-                                  ? "bg-amber-500"
-                                  : "bg-emerald-500"
-                            }`}
-                          />
-                          {panicMode === "none" ? "Live" : `Panic: ${panicMode}`}
-                        </span>
-                      </div>
-
-                      <div className="aspect-video w-full rounded-xl overflow-hidden border border-slate-200 dark:border-neutral-700 shadow-sm bg-black">
-                        <ProjectionCanvas
-                          slide={currentLiveSlide}
-                          panicMode={panicMode}
-                          display={display}
-                          countdown={countdown}
-                          alert={alert}
-                        />
-                      </div>
-
-                      <div className="rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200/80 dark:border-neutral-800 px-2.5 py-1.5 text-[11px] text-slate-600 dark:text-neutral-300 truncate">
-                        <span className="font-semibold text-slate-400 mr-1">
-                          Next:
-                        </span>
-                        {nextLiveSlide
-                          ? `[${nextLiveSlide.sectionShortLabel ?? nextLiveSlide.reference}] ${nextLiveSlide.text}`
-                          : "End of current item"}
-                      </div>
-
-                      {(countdown.active || alert.active) && (
-                        <div className="flex flex-wrap gap-1.5">
-                          {countdown.active && (
-                            <button
-                              type="button"
-                              onClick={() => setActiveTab("tools")}
-                              className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/35 text-[10px] font-mono font-semibold"
-                            >
-                              ⏱ {formatCountdown(countdown.remainingSeconds)}
-                            </button>
-                          )}
-                          {alert.active && (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setAlert((prev) => ({ ...prev, active: false }))
-                              }
-                              className="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/35 text-[10px] font-semibold"
-                            >
-                              Alert On Air (Click to Hide)
-                            </button>
+                          {activeSongObj && (
+                            <p className="text-xs text-slate-500 dark:text-neutral-400">
+                              {activeSongObj.author}
+                              {activeSongObj.tempo ? ` · ${activeSongObj.tempo} BPM` : ""}
+                              {activeSongObj.notes
+                                ? ` · Cue: ${activeSongObj.notes}`
+                                : ""}
+                            </p>
                           )}
                         </div>
-                      )}
-                    </div>
-                  </div>
-                </SectionCard>
 
-                {/* CARD 2: Slides Grid & Transport (High-contrast selection in Dark & Light modes) */}
-                <SectionCard
-                  sectionKey="live.slidesGrid"
-                  title="Slides"
-                  badge={
-                    <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 dark:bg-neutral-800 dark:text-neutral-300 text-[11px] font-mono">
-                      {previewSlides.length > 0
-                        ? `${(instantLive ? clampedLiveIndex : clampedPreviewIndex) + 1} / ${previewSlides.length}`
-                        : "0 / 0"}
-                    </span>
-                  }
-                  headerActions={
-                    !instantLive ? (
-                      <button
-                        type="button"
-                        onClick={pushPreviewToLive}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm"
-                      >
-                        <Play className="w-3.5 h-3.5" />
-                        Take Live (Enter)
-                      </button>
-                    ) : undefined
-                  }
-                  isHidden={Boolean(hiddenSections["live.slidesGrid"])}
-                  onToggleHidden={toggleSection}
-                >
-
-                  {previewSlides.length === 0 ? (
-                    <div className="rounded-xl border border-dashed border-slate-200 dark:border-neutral-800 p-10 text-center space-y-2">
-                      <p className="text-sm text-slate-700 dark:text-neutral-300 font-medium">
-                        No slides selected
-                      </p>
-                      <p className="text-xs text-slate-500 dark:text-neutral-400">
-                        Pick a song, scripture, or presentation from Service Order on the left, or import a .docx / .pptx deck.
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      {previewSlides.map((slide, idx) => {
-                        const isPreviewActive = idx === clampedPreviewIndex;
-                        const isLiveActive =
-                          liveItemId === previewItemId &&
-                          idx === clampedLiveIndex;
-
-                        return (
-                          <button
-                            key={slide.id}
-                            type="button"
-                            onClick={() => selectSlideAt(idx)}
-                            className={`text-left rounded-xl p-3.5 transition flex flex-col justify-between gap-2 min-h-[118px] ${
-                              isLiveActive
-                                ? "bg-blue-50/80 border-2 border-blue-600 ring-2 ring-blue-500/20 dark:bg-neutral-800 dark:border-2 dark:border-white dark:ring-4 dark:ring-white/15 shadow-md"
-                                : isPreviewActive
-                                  ? "bg-sky-50/70 border-2 border-sky-400 ring-2 ring-sky-400/15 dark:bg-neutral-800/80 dark:border-2 dark:border-blue-400 dark:ring-4 dark:ring-blue-400/20"
-                                  : "border border-slate-200/90 bg-slate-50/60 hover:border-slate-300 dark:bg-neutral-950 dark:border-neutral-800 dark:hover:border-neutral-600"
-                            }`}
-                          >
-                            <div className="flex items-center justify-between gap-2 w-full">
-                              <div className="flex items-center gap-1.5">
-                                <span
-                                  className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
-                                    isLiveActive
-                                      ? "bg-blue-600 text-white dark:bg-white dark:text-neutral-950"
-                                      : "bg-white dark:bg-neutral-800 border border-slate-200 dark:border-neutral-700 text-slate-600 dark:text-neutral-300"
-                                  }`}
+                        {/* Focused Live Performance Toolbar + Collapsible Properties Popover */}
+                        <div className="flex flex-wrap items-center gap-2">
+                          {activeSongObj && (
+                            <>
+                              <div className="inline-flex items-center rounded-lg border border-slate-200 dark:border-neutral-700 bg-slate-50 dark:bg-neutral-950 p-0.5">
+                                <button
+                                  type="button"
+                                  onClick={() => handleTransposeActiveSong(-1)}
+                                  title="Transpose song key down 1 semitone"
+                                  className="px-2 py-1 rounded text-xs font-bold text-slate-700 dark:text-neutral-200 hover:bg-slate-200 dark:hover:bg-neutral-800"
                                 >
-                                  {idx + 1}
-                                </span>
-                                <span
-                                  className={`text-xs font-semibold ${
-                                    isLiveActive
-                                      ? "text-slate-900 dark:text-white"
-                                      : "text-amber-700 dark:text-amber-300"
-                                  }`}
+                                  −1 Key
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleTransposeActiveSong(1)}
+                                  title="Transpose song key up 1 semitone"
+                                  className="px-2 py-1 rounded text-xs font-bold text-slate-700 dark:text-neutral-200 hover:bg-slate-200 dark:hover:bg-neutral-800"
                                 >
-                                  {slide.sectionLabel ?? slide.reference ?? "Slide"}
-                                </span>
-                                {slide.richLayout && (
-                                  <span
-                                    className="w-3.5 h-3.5 rounded-sm border border-slate-300 dark:border-neutral-600 inline-block shrink-0"
-                                    style={{
-                                      background:
-                                        slide.richLayout.backgroundCss ?? "#fff",
-                                    }}
-                                    title={`Preserved ${slide.richLayout.sourceFormat?.toUpperCase()} layout`}
-                                  />
-                                )}
+                                  +1 Key
+                                </button>
                               </div>
-                              {isLiveActive ? (
-                                <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 dark:bg-emerald-500 dark:text-neutral-950 dark:border-emerald-400 text-[10px] font-bold uppercase">
-                                  Live
-                                </span>
-                              ) : isPreviewActive ? (
-                                <span className="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 border border-sky-200 dark:bg-blue-500 dark:text-white dark:border-blue-400 text-[10px] font-bold uppercase">
-                                  Preview
-                                </span>
-                              ) : null}
+                              <button
+                                type="button"
+                                onClick={() => setEditingSong(activeSongObj)}
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-xs font-medium text-slate-800 dark:text-neutral-100 border border-slate-200 dark:border-neutral-700"
+                              >
+                                <Edit3 className="w-3.5 h-3.5" />
+                                Edit Song
+                              </button>
+                            </>
+                          )}
+
+                          {previewServiceItem?.type === "custom" && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setEditingCustomDeck({
+                                    itemId: previewServiceItem.id,
+                                    deck: previewServiceItem.deck,
+                                  })
+                                }
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-xs font-medium text-slate-800 dark:text-neutral-100 border border-slate-200 dark:border-neutral-700"
+                              >
+                                <Edit3 className="w-3.5 h-3.5" />
+                                Edit Slides
+                              </button>
+                              {previewSlides.length > 1 && (
+                                <div className="inline-flex flex-wrap items-center gap-1.5">
+                                  <button
+                                    type="button"
+                                    onClick={() => setAutoLoopActive((v) => !v)}
+                                    className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition ${
+                                      autoLoopActive
+                                        ? "bg-blue-600 text-white border-blue-600"
+                                        : "bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200 dark:bg-neutral-800 dark:text-neutral-200 dark:border-neutral-700"
+                                    }`}
+                                  >
+                                    {autoLoopActive ? (
+                                      <Pause className="w-3.5 h-3.5 text-current" />
+                                    ) : (
+                                      <Play className="w-3.5 h-3.5 text-current" />
+                                    )}
+                                    {autoLoopActive ? "Auto-Advancing" : "Auto-Advance"}
+                                  </button>
+                                  <select
+                                    value={autoAdvanceInterval}
+                                    onChange={(e) =>
+                                      setAutoAdvanceInterval(
+                                        Number(e.target.value) as 5 | 8 | 12 | 15
+                                      )
+                                    }
+                                    aria-label="Auto-advance interval"
+                                    className="rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-2 py-1.5 text-xs text-slate-800 dark:text-neutral-200"
+                                  >
+                                    <option value={5}>5s</option>
+                                    <option value={8}>8s</option>
+                                    <option value={12}>12s</option>
+                                    <option value={15}>15s</option>
+                                  </select>
+                                  <label className="inline-flex items-center gap-1 text-xs text-slate-600 dark:text-neutral-300 cursor-pointer px-1">
+                                    <input
+                                      type="checkbox"
+                                      checked={autoAdvanceLoop}
+                                      onChange={(e) =>
+                                        setAutoAdvanceLoop(e.target.checked)
+                                      }
+                                      className="rounded accent-blue-600"
+                                    />
+                                    Loop
+                                  </label>
+                                </div>
+                              )}
+                            </>
+                          )}
+                        </div>
+
+                        {uniqueSongSectionJumps.length > 0 && (
+                          <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100 dark:border-neutral-800">
+                            <span className="text-[11px] text-slate-500 dark:text-neutral-400 mr-1">
+                              Jump:
+                            </span>
+                            {uniqueSongSectionJumps.map((jump) => {
+                              const activeJump =
+                                previewSlides[clampedPreviewIndex]?.sectionId ===
+                                jump.sectionId;
+                              return (
+                                <button
+                                  key={jump.sectionId}
+                                  type="button"
+                                  onClick={() => selectSlideAt(jump.slideIndex)}
+                                  className={`px-2.5 py-1 rounded-lg text-xs font-bold border transition ${
+                                    activeJump
+                                      ? "bg-blue-600 text-white border-blue-600 dark:bg-white dark:text-neutral-950 dark:border-white shadow-sm"
+                                      : "bg-slate-50 text-slate-700 border-slate-200 hover:border-blue-300 dark:bg-neutral-950 dark:text-neutral-200 dark:border-neutral-700 dark:hover:border-neutral-500"
+                                  }`}
+                                >
+                                  {jump.shortLabel}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+
+                        {activeBiblePassage && (
+                          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-neutral-800">
+                            <div className="inline-flex flex-wrap rounded-xl bg-slate-100 dark:bg-neutral-950 p-1 border border-slate-200/80 dark:border-neutral-800">
+                              {getAllBibleVersions().map((ver) => (
+                                <button
+                                  key={ver.id}
+                                  type="button"
+                                  onClick={() =>
+                                    handleUpdateActiveBibleConfig({
+                                      versionId: ver.id,
+                                    })
+                                  }
+                                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
+                                    activeBiblePassage.versionId === ver.id
+                                      ? "bg-white text-blue-600 shadow-sm dark:bg-neutral-800 dark:text-white"
+                                      : "text-slate-600 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-white"
+                                  }`}
+                                >
+                                  {ver.name}
+                                </button>
+                              ))}
                             </div>
 
-                            {slide.heading && (
-                              <div className="text-xs font-semibold text-blue-700 dark:text-sky-300 line-clamp-1">
-                                {slide.heading}
-                              </div>
-                            )}
+                            <label className="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-neutral-300">
+                              <Languages className="w-3.5 h-3.5 text-current" />
+                              <select
+                                value={activeBiblePassage.parallelVersionId ?? ""}
+                                onChange={(e) =>
+                                  handleUpdateActiveBibleConfig({
+                                    parallelVersionId: e.target.value
+                                      ? (e.target.value as BibleVersionId)
+                                      : null,
+                                  })
+                                }
+                                className="rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-2 py-1 text-xs text-slate-900 dark:text-white"
+                              >
+                                <option value="">Single Language</option>
+                                {getAllBibleVersions()
+                                  .filter(
+                                    (v) => v.id !== activeBiblePassage.versionId
+                                  )
+                                  .map((v) => (
+                                    <option key={v.id} value={v.id}>
+                                      + {v.name}
+                                    </option>
+                                  ))}
+                              </select>
+                            </label>
+                          </div>
+                        )}
+                      </div>
 
-                            <p
-                              className={`text-xs whitespace-pre-line line-clamp-4 leading-relaxed ${
-                                isLiveActive
-                                  ? "text-slate-900 dark:text-white font-medium"
-                                  : "text-slate-700 dark:text-neutral-300"
-                              }`}
-                            >
-                              {slide.text}
-                            </p>
+                      {/* Large 16:9 Program Canvas + Distinct Next Slide Preview Strip */}
+                      <div className="flex-1 min-w-0 min-h-0 flex flex-col gap-2 justify-center">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-neutral-400">
+                            Program Output · 16:9
+                          </span>
+                        </div>
 
-                            {slide.secondaryText && (
-                              <p className="text-[11px] text-slate-500 dark:text-neutral-400 border-t border-slate-200 dark:border-neutral-800 pt-1.5 line-clamp-2">
-                                {slide.secondaryLabel}: {slide.secondaryText}
-                              </p>
+                        <div
+                          className={`aspect-video rounded-xl overflow-hidden border border-slate-300 dark:border-neutral-700 shadow-lg bg-black ${
+                            hiddenSections["live.slidesGrid"]
+                              ? "w-full max-w-[780px] mx-auto max-h-[calc(100vh-23.5rem)]"
+                              : "w-full max-h-[360px]"
+                          }`}
+                        >
+                          <ProjectionCanvas
+                            slide={currentLiveSlide}
+                            panicMode={panicMode}
+                            display={display}
+                            countdown={countdown}
+                            alert={alert}
+                          />
+                        </div>
+
+                        <div className="rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-800 px-3 py-2 flex items-start gap-2">
+                          <span className="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 dark:bg-neutral-800 dark:text-neutral-300 text-[9px] font-bold uppercase tracking-wider shrink-0 mt-0.5">
+                            Next
+                          </span>
+                          <p className="text-[11px] text-slate-600 dark:text-neutral-300 line-clamp-2 leading-snug">
+                            {nextLiveSlide
+                              ? `${nextLiveSlide.sectionShortLabel ?? nextLiveSlide.reference ? `[${nextLiveSlide.sectionShortLabel ?? nextLiveSlide.reference}] ` : ""}${nextLiveSlide.text}`
+                              : "End of current item"}
+                          </p>
+                        </div>
+
+                        {(countdown.active || alert.active) && (
+                          <div className="flex flex-wrap gap-1.5">
+                            {countdown.active && (
+                              <button
+                                type="button"
+                                onClick={() => setActiveTab("tools")}
+                                className="px-2 py-0.5 rounded-md border border-slate-200 bg-slate-100 text-slate-800 dark:bg-neutral-800 dark:text-neutral-200 dark:border-neutral-700 text-[10px] font-mono font-semibold"
+                              >
+                                ⏱ {formatCountdown(countdown.remainingSeconds)}
+                              </button>
                             )}
+                            {alert.active && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setAlert((prev) => ({ ...prev, active: false }))
+                                }
+                                className="px-2 py-0.5 rounded-md bg-rose-600 text-white text-[10px] font-semibold"
+                              >
+                                Alert On Air (Click to Hide)
+                              </button>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </SectionCard>
+
+                  {/* MOBILE COMPACT ACTION STRIP FOR ACTIVE ITEM */}
+                  {activeSongObj && (
+                    <div className="md:hidden flex flex-wrap items-center gap-1.5">
+                      <div className="inline-flex items-center rounded-lg border border-slate-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 p-0.5">
+                        <button
+                          type="button"
+                          onClick={() => handleTransposeActiveSong(-1)}
+                          className="px-2 py-1 rounded text-xs font-bold text-slate-700 dark:text-neutral-200"
+                        >
+                          −1
+                        </button>
+                        <span className="px-1.5 text-[10px] font-semibold text-violet-600 dark:text-violet-300">
+                          {activeSongObj.key || "Key"}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleTransposeActiveSong(1)}
+                          className="px-2 py-1 rounded text-xs font-bold text-slate-700 dark:text-neutral-200"
+                        >
+                          +1
+                        </button>
+                      </div>
+                      {uniqueSongSectionJumps.map((jump) => {
+                        const activeJump =
+                          previewSlides[clampedPreviewIndex]?.sectionId ===
+                          jump.sectionId;
+                        return (
+                          <button
+                            key={jump.sectionId}
+                            type="button"
+                            onClick={() => selectSlideAt(jump.slideIndex)}
+                            className={`px-2 py-1 rounded-lg text-[11px] font-bold border ${
+                              activeJump
+                                ? "bg-blue-600 text-white border-blue-600 dark:bg-white dark:text-neutral-950"
+                                : "bg-white text-slate-700 border-slate-200 dark:bg-neutral-900 dark:text-neutral-200 dark:border-neutral-700"
+                            }`}
+                          >
+                            {jump.shortLabel}
                           </button>
                         );
                       })}
                     </div>
                   )}
 
-                  <div className="pt-3 border-t border-slate-100 dark:border-neutral-800 flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => stepSlide(-1)}
-                        disabled={
-                          instantLive
-                            ? clampedLiveIndex <= 0
-                            : clampedPreviewIndex <= 0
-                        }
-                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 disabled:opacity-35 text-xs font-semibold text-slate-800 dark:text-white border border-slate-200 dark:border-neutral-700"
-                      >
-                        <ChevronLeft className="w-4 h-4" />
-                        Prev
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => stepSlide(1)}
-                        disabled={
-                          instantLive
-                            ? clampedLiveIndex >= liveSlides.length - 1
-                            : clampedPreviewIndex >= previewSlides.length - 1
-                        }
-                        className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-35 text-xs font-semibold text-white shadow-sm"
-                      >
-                        Next
-                        <ChevronRight className="w-4 h-4" />
-                      </button>
-                    </div>
-
-                    {activeJumpItemIndex >= 0 &&
-                      activeJumpItemIndex < flattenedLeaves.length - 1 && (
+                  {/* UNIFORM 16:9 SLIDE MINI-CARDS GRID (compact when open, pinned visibly to bottom when collapsed) */}
+                  <SectionCard
+                    sectionKey="live.slidesGrid"
+                    title="Slides"
+                    isHidden={Boolean(hiddenSections["live.slidesGrid"])}
+                    onToggleHidden={toggleSection}
+                    className={
+                      hiddenSections["live.slidesGrid"]
+                        ? "mt-auto shrink-0"
+                        : "flex-1 min-h-0 flex flex-col"
+                    }
+                    badge={
+                      <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 dark:bg-neutral-800 dark:text-neutral-300 text-[11px] font-mono shrink-0">
+                        {previewSlides.length > 0
+                          ? `${(instantLive ? clampedLiveIndex : clampedPreviewIndex) + 1} / ${previewSlides.length}`
+                          : "0 / 0"}
+                      </span>
+                    }
+                    headerActions={
+                      !instantLive ? (
                         <button
                           type="button"
-                          onClick={() =>
-                            selectServiceItem(
-                              flattenedLeaves[activeJumpItemIndex + 1].item.id
-                            )
-                          }
-                          className="text-xs font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
+                          onClick={pushPreviewToLive}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm shrink-0"
                         >
-                          Next in Service:{" "}
-                          {getServiceItemTitle(
-                            flattenedLeaves[activeJumpItemIndex + 1].item,
-                            songs
-                          )}{" "}
-                          →
+                          <Play className="w-3.5 h-3.5 text-current" />
+                          Take Live
                         </button>
-                      )}
-                  </div>
-                </SectionCard>
+                      ) : undefined
+                    }
+                  >
+                    {previewSlides.length === 0 ? (
+                      <div className="rounded-xl border border-dashed border-slate-200 dark:border-neutral-800 p-6 text-center space-y-1.5">
+                        <p className="text-sm text-slate-700 dark:text-neutral-300 font-medium">
+                          No slides selected
+                        </p>
+                        <p className="text-xs text-slate-500 dark:text-neutral-400">
+                          Pick a song, scripture, or presentation from Service Order, or import a .docx / .pptx deck.
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2.5 max-h-[260px] overflow-y-auto pr-0.5">
+                        {previewSlides.map((slide, idx) => {
+                          const isPreviewActive = idx === clampedPreviewIndex;
+                          const isLiveActive =
+                            liveItemId === previewItemId &&
+                            idx === clampedLiveIndex;
+                          const sectionTitle =
+                            slide.sectionLabel ?? slide.reference ?? "Slide";
+
+                          return (
+                            <button
+                              key={slide.id}
+                              type="button"
+                              onClick={() => selectSlideAt(idx)}
+                              className={`aspect-video w-full text-left rounded-xl p-3 flex flex-col justify-between gap-1.5 transition overflow-hidden ${
+                                isLiveActive
+                                  ? "border-2 border-blue-600 ring-2 ring-blue-500/20 bg-white dark:bg-neutral-800 dark:border-white dark:ring-4 dark:ring-white/15 shadow-md"
+                                  : isPreviewActive
+                                    ? "border-2 border-slate-400 bg-slate-50 dark:bg-neutral-800/80 dark:border-neutral-400"
+                                    : "border border-slate-200 bg-slate-50/50 hover:border-slate-300 dark:bg-neutral-950 dark:border-neutral-800 dark:hover:border-neutral-600"
+                              }`}
+                            >
+                              <div className="flex items-center justify-between gap-2 w-full shrink-0">
+                                <div className="flex items-center gap-1.5 min-w-0">
+                                  <span
+                                    className={`px-1.5 py-0.5 rounded text-[10px] font-mono font-bold shrink-0 ${
+                                      isLiveActive
+                                        ? "bg-blue-600 text-white dark:bg-white dark:text-neutral-950"
+                                        : "bg-slate-200/80 text-slate-700 dark:bg-neutral-800 dark:text-neutral-300"
+                                    }`}
+                                  >
+                                    {idx + 1}
+                                  </span>
+                                  <span className="text-[11px] font-semibold text-slate-600 dark:text-neutral-300 truncate">
+                                    {sectionTitle}
+                                  </span>
+                                </div>
+                                {isLiveActive ? (
+                                  <span className="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[9px] font-bold uppercase tracking-wider shrink-0">
+                                    Live
+                                  </span>
+                                ) : isPreviewActive ? (
+                                  <span className="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 dark:bg-neutral-700 dark:text-neutral-200 text-[9px] font-bold uppercase tracking-wider shrink-0">
+                                    Prev
+                                  </span>
+                                ) : null}
+                              </div>
+
+                              <div className="flex-1 min-h-0 flex flex-col justify-center gap-1 overflow-hidden">
+                                {slide.heading && (
+                                  <div className="text-[11px] font-semibold text-slate-900 dark:text-white truncate">
+                                    {slide.heading}
+                                  </div>
+                                )}
+                                <p
+                                  className={`text-xs whitespace-pre-line line-clamp-4 leading-snug ${
+                                    isLiveActive
+                                      ? "text-slate-900 dark:text-white font-semibold"
+                                      : "text-slate-700 dark:text-neutral-300"
+                                  }`}
+                                >
+                                  {slide.text}
+                                </p>
+                                {slide.secondaryText && (
+                                  <p className="text-[10px] text-slate-500 dark:text-neutral-400 truncate border-t border-slate-200 dark:border-neutral-800 pt-1">
+                                    {slide.secondaryLabel}: {slide.secondaryText}
+                                  </p>
+                                )}
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    <div className="pt-3 border-t border-slate-100 dark:border-neutral-800 hidden md:flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => stepSlide(-1)}
+                          disabled={
+                            instantLive
+                              ? clampedLiveIndex <= 0
+                              : clampedPreviewIndex <= 0
+                          }
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 disabled:opacity-35 text-xs font-semibold text-slate-800 dark:text-white border border-slate-200 dark:border-neutral-700"
+                        >
+                          <ChevronLeft className="w-4 h-4" />
+                          Prev
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => stepSlide(1)}
+                          disabled={
+                            instantLive
+                              ? clampedLiveIndex >= liveSlides.length - 1
+                              : clampedPreviewIndex >= previewSlides.length - 1
+                          }
+                          className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-35 text-xs font-semibold text-white shadow-sm"
+                        >
+                          Next
+                          <ChevronRight className="w-4 h-4" />
+                        </button>
+                      </div>
+
+                      {activeJumpItemIndex >= 0 &&
+                        activeJumpItemIndex < flattenedLeaves.length - 1 && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              selectServiceItem(
+                                flattenedLeaves[activeJumpItemIndex + 1].item.id
+                              )
+                            }
+                            className="text-xs font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
+                          >
+                            Next in Service:{" "}
+                            {getServiceItemTitle(
+                              flattenedLeaves[activeJumpItemIndex + 1].item,
+                              songs
+                            )}{" "}
+                            →
+                          </button>
+                        )}
+                    </div>
+                  </SectionCard>
+                </div>
               </div>
-            </div>
-          )}
+            )}
 
           {activeTab === "bible" && (
             <BiblePanel
@@ -2366,7 +3043,7 @@ export function OperatorConsole() {
                 sectionKey="tools.countdown"
                 title="Pre-Service Countdown"
                 icon={
-                  <Clock className="w-4 h-4 text-amber-500 dark:text-amber-400" />
+                  <Clock className="w-4 h-4 text-current" />
                 }
                 headerActions={
                   <label className="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-neutral-300 cursor-pointer">
@@ -2461,7 +3138,7 @@ export function OperatorConsole() {
                 sectionKey="tools.alert"
                 title="Nursery / Urgent Alert Overlay"
                 icon={
-                  <Bell className="w-4 h-4 text-rose-500 dark:text-rose-400" />
+                  <Bell className="w-4 h-4 text-current" />
                 }
                 badge={
                   alert.active ? (
@@ -2557,6 +3234,8 @@ export function OperatorConsole() {
           {activeTab === "themes" && (
             <ThemesSettingsPanel
               display={display}
+              uiMode={uiMode}
+              onChangeUiMode={setAndPersistUiMode}
               onUpdateDisplay={(patch) =>
                 setDisplay((prev) => ({ ...prev, ...patch }))
               }
@@ -2568,6 +3247,63 @@ export function OperatorConsole() {
             />
           )}
         </div>
+        </div>
+
+        {/* STICKY MOBILE BOTTOM THUMB-BAR (min 44px tap targets) */}
+        {activeTab === "slides" && (
+          <div className="md:hidden shrink-0 border-t border-slate-200 dark:border-neutral-800 bg-white/95 dark:bg-neutral-900/95 backdrop-blur px-2 py-2 grid grid-cols-4 gap-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+            <button
+              type="button"
+              onClick={() => stepSlide(-1)}
+              disabled={
+                instantLive
+                  ? clampedLiveIndex <= 0
+                  : clampedPreviewIndex <= 0
+              }
+              className="min-h-[44px] inline-flex items-center justify-center gap-1 rounded-xl bg-slate-100 dark:bg-neutral-800 border border-slate-200 dark:border-neutral-700 text-xs font-bold text-slate-900 dark:text-white disabled:opacity-35 active:scale-[0.98] transition"
+            >
+              <ChevronLeft className="w-4 h-4" />
+              Prev
+            </button>
+            <button
+              type="button"
+              onClick={() => stepSlide(1)}
+              disabled={
+                instantLive
+                  ? clampedLiveIndex >= liveSlides.length - 1
+                  : clampedPreviewIndex >= previewSlides.length - 1
+              }
+              className="min-h-[44px] inline-flex items-center justify-center gap-1 rounded-xl bg-blue-600 text-white text-xs font-bold disabled:opacity-35 active:scale-[0.98] transition shadow-sm"
+            >
+              Next
+              <ChevronRight className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => togglePanic("black")}
+              className={`min-h-[44px] inline-flex items-center justify-center gap-1 rounded-xl text-xs font-bold border active:scale-[0.98] transition ${
+                panicMode === "black"
+                  ? "bg-rose-600 text-white border-rose-600"
+                  : "bg-slate-50 text-slate-800 border-slate-200 dark:bg-neutral-950 dark:text-neutral-200 dark:border-neutral-700"
+              }`}
+            >
+              <EyeOff className="w-4 h-4" />
+              Black
+            </button>
+            <button
+              type="button"
+              onClick={() => togglePanic("clear")}
+              className={`min-h-[44px] inline-flex items-center justify-center gap-1 rounded-xl text-xs font-bold border active:scale-[0.98] transition ${
+                panicMode === "clear"
+                  ? "bg-amber-500 text-neutral-950 border-amber-500"
+                  : "bg-slate-50 text-slate-800 border-slate-200 dark:bg-neutral-950 dark:text-neutral-200 dark:border-neutral-700"
+              }`}
+            >
+              <Eye className="w-4 h-4" />
+              Clear
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Modals */}
@@ -2616,12 +3352,44 @@ export function OperatorConsole() {
         />
       )}
 
+      {showCommandPalette && (
+        <CommandPaletteModal
+          songs={songs}
+          folders={serviceFolders}
+          defaultFolderId={targetFolderId}
+          onProjectScriptureNow={handleProjectBibleNow}
+          onAddScriptureToFolder={handleAddBibleToService}
+          onJumpToSongNow={(songId) => {
+            const existing = flattenedLeaves.find(
+              (l) => l.item.type === "song" && l.item.songId === songId
+            );
+            if (existing) {
+              selectServiceItem(existing.item.id);
+              setActiveTab("slides");
+            } else {
+              handleAddSongToService(songId, targetFolderId);
+              setActiveTab("slides");
+            }
+          }}
+          onAddSongToFolder={handleAddSongToService}
+          onClose={() => setShowCommandPalette(false)}
+        />
+      )}
+
+      {showRunSheetModal && activeService && (
+        <RunSheetModal
+          service={activeService}
+          songs={songs}
+          onClose={() => setShowRunSheetModal(false)}
+        />
+      )}
+
       {showShortcutsModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 dark:bg-black/75 backdrop-blur-sm p-4">
           <div className="w-full max-w-md rounded-2xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-6 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Keyboard className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                <Keyboard className="w-5 h-5 text-current" />
                 <h2 className="text-base font-bold text-slate-900 dark:text-white">
                   Live Operator Shortcuts
                 </h2>

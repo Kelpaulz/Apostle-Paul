@@ -287,6 +287,17 @@ export function ProjectionCanvas({
     display.fontScale
   );
 
+  const safeMargin =
+    typeof display.safeMarginPercent === "number"
+      ? Math.max(0, Math.min(8, display.safeMarginPercent))
+      : display.overscanPadding
+        ? 5
+        : 2.5;
+  const effectiveScrim =
+    typeof display.scrimOpacity === "number"
+      ? Math.max(0, Math.min(0.85, display.scrimOpacity))
+      : theme.scrimOpacity ?? 0.25;
+
   return (
     <div
       className={`relative w-full h-full overflow-hidden select-none ${fontClass} ${className}`}
@@ -315,7 +326,7 @@ export function ProjectionCanvas({
           <div
             className="absolute inset-0"
             style={{
-              backgroundColor: `rgba(2, 6, 23, ${theme.scrimOpacity ?? 0.45})`,
+              backgroundColor: `rgba(2, 6, 23, ${effectiveScrim})`,
             }}
           />
         </>
@@ -331,16 +342,25 @@ export function ProjectionCanvas({
           <div
             className="absolute inset-0"
             style={{
-              backgroundColor: `rgba(2, 6, 23, ${theme.scrimOpacity || 0.55})`,
+              backgroundColor: `rgba(2, 6, 23, ${effectiveScrim})`,
             }}
           />
         </>
       )}
 
+      {!customImg && !customVideo && effectiveScrim > 0 && theme.backgroundCss !== "#000000" && (
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            backgroundColor: `rgba(0, 0, 0, ${(effectiveScrim * 0.65).toFixed(2)})`,
+          }}
+        />
+      )}
+
       <div
         className="relative z-10 flex flex-col justify-between w-full h-full"
         style={{
-          padding: display.overscanPadding ? "5.5cqh 7cqw" : "3.2cqh 4.2cqw",
+          padding: `${safeMargin}cqh ${safeMargin * 1.25}cqw`,
         }}
       >
         <div className="flex items-start justify-between gap-[2cqw] min-h-[4cqh]">
@@ -477,43 +497,66 @@ export function ProjectionCanvas({
                 )}
 
                 <div
-                  className="whitespace-pre-line font-semibold leading-[1.34] tracking-[-0.01em]"
-                  style={{
-                    fontSize: `${dynamicSize}cqw`,
-                    textShadow: textShadowStyle,
-                  }}
+                  className={`w-full ${
+                    slide.secondaryText && slide.secondaryLayout === "side-by-side"
+                      ? "grid grid-cols-2 gap-[3cqw] items-start text-left"
+                      : "flex flex-col"
+                  } ${
+                    !(slide.secondaryText && slide.secondaryLayout === "side-by-side") &&
+                    display.textAlign === "center"
+                      ? "items-center"
+                      : "items-start"
+                  }`}
                 >
-                  {slide.text}
-                </div>
-
-                {slide.secondaryText && (
                   <div
-                    className="mt-[2.8cqh] pt-[2.2cqh] border-t w-full"
-                    style={{ borderColor: "rgba(255,255,255,0.18)" }}
+                    className="whitespace-pre-line font-semibold leading-[1.34] tracking-[-0.01em]"
+                    style={{
+                      fontSize: `${
+                        slide.secondaryText && slide.secondaryLayout === "side-by-side"
+                          ? Math.max(1.85, dynamicSize * 0.88)
+                          : dynamicSize
+                      }cqw`,
+                      textShadow: textShadowStyle,
+                      textWrap: "balance",
+                    }}
                   >
-                    {slide.secondaryLabel && (
+                    {slide.text}
+                  </div>
+
+                  {slide.secondaryText && (
+                    <div
+                      className={
+                        slide.secondaryLayout === "side-by-side"
+                          ? "pl-[3cqw] border-l h-full"
+                          : "mt-[2.8cqh] pt-[2.2cqh] border-t w-full"
+                      }
+                      style={{ borderColor: "rgba(255,255,255,0.2)" }}
+                    >
+                      {slide.secondaryLabel && (
+                        <div
+                          className="font-sans uppercase tracking-widest font-semibold mb-[0.7cqh]"
+                          style={{
+                            fontSize: "1.35cqw",
+                            color: theme.accentColor,
+                          }}
+                        >
+                          {slide.secondaryLabel}
+                        </div>
+                      )}
                       <div
-                        className="font-sans uppercase tracking-widest font-semibold mb-[0.7cqh]"
+                        className="whitespace-pre-line font-medium leading-[1.35] opacity-90"
                         style={{
-                          fontSize: "1.35cqw",
-                          color: theme.accentColor,
+                          fontSize: `${Math.max(1.8, dynamicSize * 0.84)}cqw`,
+                          color: theme.secondaryColor,
+                          textShadow: textShadowStyle,
+                          textWrap: "balance",
                         }}
                       >
-                        {slide.secondaryLabel}
+                        {slide.secondaryText}
                       </div>
-                    )}
-                    <div
-                      className="whitespace-pre-line font-medium leading-[1.35] opacity-90"
-                      style={{
-                        fontSize: `${Math.max(1.9, dynamicSize * 0.86)}cqw`,
-                        color: theme.secondaryColor,
-                        textShadow: textShadowStyle,
-                      }}
-                    >
-                      {slide.secondaryText}
                     </div>
-                  </div>
-                )}
+                  )}
+                </div>
               </div>
             ) : null}
           </div>

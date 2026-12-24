@@ -51,6 +51,7 @@ import type {
   BibleVersionId,
   CustomBibleDataset,
 } from "@/types/presenter";
+import { AddToFolderButton } from "./AddToFolderButton";
 import { SectionCard } from "./SectionCard";
 
 interface BiblePanelProps {
@@ -65,15 +66,15 @@ interface BiblePanelProps {
 }
 
 const BUILTIN_VERSION_BADGE_COLORS: Record<string, string> = {
-  KJV: "bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/35",
+  KJV: "bg-slate-100 text-slate-800 border-slate-200 dark:bg-neutral-800 dark:text-neutral-200 dark:border-neutral-700",
   LSG1910:
-    "bg-indigo-100 text-indigo-800 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/35",
-  ESV: "bg-sky-100 text-sky-800 border-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/35",
-  AMP: "bg-rose-100 text-rose-800 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/35",
-  WEB: "bg-cyan-100 text-cyan-800 border-cyan-200 dark:bg-cyan-500/15 dark:text-cyan-300 dark:border-cyan-500/35",
-  ASV: "bg-violet-100 text-violet-800 border-violet-200 dark:bg-violet-500/15 dark:text-violet-300 dark:border-violet-500/35",
+    "bg-slate-100 text-slate-800 border-slate-200 dark:bg-neutral-800 dark:text-neutral-200 dark:border-neutral-700",
+  ESV: "bg-slate-100 text-slate-800 border-slate-200 dark:bg-neutral-800 dark:text-neutral-200 dark:border-neutral-700",
+  AMP: "bg-slate-100 text-slate-800 border-slate-200 dark:bg-neutral-800 dark:text-neutral-200 dark:border-neutral-700",
+  WEB: "bg-slate-100 text-slate-800 border-slate-200 dark:bg-neutral-800 dark:text-neutral-200 dark:border-neutral-700",
+  ASV: "bg-slate-100 text-slate-800 border-slate-200 dark:bg-neutral-800 dark:text-neutral-200 dark:border-neutral-700",
   RVR1909:
-    "bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/35",
+    "bg-slate-100 text-slate-800 border-slate-200 dark:bg-neutral-800 dark:text-neutral-200 dark:border-neutral-700",
 };
 
 function getVersionBadgeClass(versionId: string): string {
@@ -100,6 +101,8 @@ export function BiblePanel({
   const [versionId, setVersionId] = useState<BibleVersionId>("KJV");
   const [parallelVersionId, setParallelVersionId] =
     useState<BibleVersionId | null>(null);
+  const [secondaryLayout, setSecondaryLayout] = useState<"stacked" | "side-by-side">("stacked");
+  const [linesPerSlide, setLinesPerSlide] = useState<2 | 4 | 6 | undefined>(undefined);
   const [versesPerSlide, setVersesPerSlide] = useState<1 | 2 | 3>(2);
   const [importError, setImportError] = useState<string | null>(null);
 
@@ -299,7 +302,7 @@ export function BiblePanel({
         ? apiParallelVerses
         : undefined;
 
-    return buildPassageConfigFromEntries(
+    const cfg = buildPassageConfigFromEntries(
       baseEntries,
       versionId,
       parallelVersionId,
@@ -310,11 +313,20 @@ export function BiblePanel({
         cachedFooter: apiCopyright,
       }
     );
+    return cfg
+      ? {
+          ...cfg,
+          secondaryLayout,
+          linesPerSlide,
+        }
+      : null;
   }, [
     matchedVerses,
     isReferenceQuery,
     versionId,
     parallelVersionId,
+    secondaryLayout,
+    linesPerSlide,
     versesPerSlide,
     isPrimaryApi,
     isParallelApi,
@@ -423,13 +435,13 @@ export function BiblePanel({
   const lsgFull = isFullBibleLoaded("LSG1910");
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <SectionCard
         sectionKey="bible.search"
         title="Scripture Search & Translation"
-        icon={<BookOpen className="w-4 h-4 text-sky-600 dark:text-sky-400" />}
+        icon={<BookOpen className="w-4 h-4 text-current" />}
         badge={
-          <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/35 text-[11px] font-medium whitespace-nowrap">
+          <span className="px-2 py-0.5 rounded-md border border-slate-200 bg-slate-100 text-slate-700 dark:bg-neutral-800 dark:text-neutral-300 dark:border-neutral-700 text-[11px] font-medium whitespace-nowrap">
             {activeMeta.id === "KJV" && kjvFull
               ? "KJV · Full 66 Books Offline"
               : activeMeta.id === "LSG1910" && lsgFull
@@ -460,7 +472,7 @@ export function BiblePanel({
               title="Import full 66-book Bible JSON, OSIS XML, or Book|Chapter|Verse|Text file"
               className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 border border-slate-200 dark:border-neutral-700 text-xs font-medium text-slate-700 dark:text-neutral-200"
             >
-              <FileUp className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
+              <FileUp className="w-3.5 h-3.5 text-current" />
               Import File
             </button>
             <input
@@ -688,11 +700,11 @@ export function BiblePanel({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div>
               <label className="flex items-center gap-1 text-xs font-medium text-slate-500 dark:text-neutral-400 mb-1.5">
-                <Languages className="w-3.5 h-3.5 text-sky-500" />
-                Parallel Language / Version
+                <Languages className="w-3.5 h-3.5 text-current" />
+                Secondary Translation
               </label>
               <select
                 value={parallelVersionId ?? ""}
@@ -708,6 +720,34 @@ export function BiblePanel({
                     </option>
                   ))}
               </select>
+            </div>
+
+            <div>
+              <div className="text-xs font-medium text-slate-500 dark:text-neutral-400 mb-1.5">
+                Bilingual Layout
+              </div>
+              <div className="grid grid-cols-2 rounded-xl bg-slate-100 dark:bg-neutral-950 p-1 border border-slate-200/80 dark:border-neutral-800">
+                {(
+                  [
+                    { id: "stacked", label: "Stacked" },
+                    { id: "side-by-side", label: "Split" },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    disabled={!parallelVersionId}
+                    onClick={() => setSecondaryLayout(opt.id)}
+                    className={`py-1 rounded-lg text-xs font-semibold transition disabled:opacity-40 ${
+                      secondaryLayout === opt.id && parallelVersionId
+                        ? "bg-white text-slate-900 shadow-sm dark:bg-neutral-800 dark:text-white"
+                        : "text-slate-600 dark:text-neutral-400"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
             </div>
 
             <div>
@@ -728,6 +768,29 @@ export function BiblePanel({
                     }`}
                   >
                     {n}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <div className="text-xs font-medium text-slate-500 dark:text-neutral-400 mb-1.5">
+                Lines per Slide
+              </div>
+              <div className="grid grid-cols-4 rounded-xl bg-slate-100 dark:bg-neutral-950 p-1 border border-slate-200/80 dark:border-neutral-800">
+                {([undefined, 2, 4, 6] as const).map((n) => (
+                  <button
+                    key={n ?? "auto"}
+                    type="button"
+                    disabled={Boolean(parallelVersionId)}
+                    onClick={() => setLinesPerSlide(n)}
+                    className={`py-1 rounded-lg text-[11px] font-semibold transition disabled:opacity-40 ${
+                      linesPerSlide === n && !parallelVersionId
+                        ? "bg-white text-blue-600 shadow-sm dark:bg-neutral-800 dark:text-white"
+                        : "text-slate-600 dark:text-neutral-400"
+                    }`}
+                  >
+                    {n ?? "Auto"}
                   </button>
                 ))}
               </div>
@@ -767,7 +830,7 @@ export function BiblePanel({
             <div className="flex flex-wrap items-center gap-2">
               {folders.length > 0 && (
                 <label className="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-neutral-300 bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 rounded-lg px-2.5 py-1.5">
-                  <Folder className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400" />
+                  <Folder className="w-3.5 h-3.5 text-current" />
                   <select
                     value={targetFolderId ?? ""}
                     onChange={(e) =>
@@ -792,14 +855,14 @@ export function BiblePanel({
                   </select>
                 </label>
               )}
-              <button
-                type="button"
-                onClick={() => onAddToService(activePassage, targetFolderId)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 border border-slate-200 dark:border-neutral-700 text-xs font-medium text-slate-800 dark:text-neutral-100"
-              >
-                <ListPlus className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
-                Add to Folder
-              </button>
+              <AddToFolderButton
+                folders={folders}
+                selectedFolderId={targetFolderId}
+                onSelectFolder={(folderId) => {
+                  onChangeTargetFolder(folderId);
+                  onAddToService(activePassage, folderId);
+                }}
+              />
               <button
                 type="button"
                 onClick={() => onProjectNow(activePassage)}
@@ -814,7 +877,7 @@ export function BiblePanel({
       >
         {apiLoading ? (
           <div className="rounded-xl border border-slate-200 dark:border-neutral-800 p-8 flex items-center justify-center gap-2 text-sm text-slate-600 dark:text-neutral-300">
-            <Loader2 className="w-4 h-4 animate-spin text-blue-600" />
+            <Loader2 className="w-4 h-4 animate-spin text-current" />
             Fetching {activeMeta.fullName}...
           </div>
         ) : apiError ? (

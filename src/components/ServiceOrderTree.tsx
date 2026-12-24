@@ -31,46 +31,46 @@ const FOLDER_COLOR_STYLES: Record<
   { icon: string; badge: string; borderActive: string }
 > = {
   amber: {
-    icon: "text-amber-500 dark:text-amber-400",
+    icon: "text-current",
     badge:
-      "bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/35",
+      "bg-slate-100 text-slate-600 border-slate-200 dark:bg-neutral-800 dark:text-neutral-300 dark:border-neutral-700",
     borderActive:
-      "border-amber-400 bg-amber-50/70 dark:border-neutral-500 dark:bg-neutral-800",
+      "border-blue-500 bg-blue-50/40 dark:border-neutral-400 dark:bg-neutral-800",
   },
   sky: {
-    icon: "text-sky-600 dark:text-sky-400",
+    icon: "text-current",
     badge:
-      "bg-sky-100 text-sky-800 border-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/35",
+      "bg-slate-100 text-slate-600 border-slate-200 dark:bg-neutral-800 dark:text-neutral-300 dark:border-neutral-700",
     borderActive:
-      "border-sky-400 bg-sky-50/70 dark:border-neutral-500 dark:bg-neutral-800",
+      "border-blue-500 bg-blue-50/40 dark:border-neutral-400 dark:bg-neutral-800",
   },
   emerald: {
-    icon: "text-emerald-600 dark:text-emerald-400",
+    icon: "text-current",
     badge:
-      "bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/35",
+      "bg-slate-100 text-slate-600 border-slate-200 dark:bg-neutral-800 dark:text-neutral-300 dark:border-neutral-700",
     borderActive:
-      "border-emerald-400 bg-emerald-50/70 dark:border-neutral-500 dark:bg-neutral-800",
+      "border-blue-500 bg-blue-50/40 dark:border-neutral-400 dark:bg-neutral-800",
   },
   rose: {
-    icon: "text-rose-600 dark:text-rose-400",
+    icon: "text-current",
     badge:
-      "bg-rose-100 text-rose-800 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/35",
+      "bg-slate-100 text-slate-600 border-slate-200 dark:bg-neutral-800 dark:text-neutral-300 dark:border-neutral-700",
     borderActive:
-      "border-rose-400 bg-rose-50/70 dark:border-neutral-500 dark:bg-neutral-800",
+      "border-blue-500 bg-blue-50/40 dark:border-neutral-400 dark:bg-neutral-800",
   },
   violet: {
-    icon: "text-violet-600 dark:text-violet-400",
+    icon: "text-current",
     badge:
-      "bg-violet-100 text-violet-800 border-violet-200 dark:bg-violet-500/15 dark:text-violet-300 dark:border-violet-500/35",
+      "bg-slate-100 text-slate-600 border-slate-200 dark:bg-neutral-800 dark:text-neutral-300 dark:border-neutral-700",
     borderActive:
-      "border-violet-400 bg-violet-50/70 dark:border-neutral-500 dark:bg-neutral-800",
+      "border-blue-500 bg-blue-50/40 dark:border-neutral-400 dark:bg-neutral-800",
   },
   slate: {
-    icon: "text-slate-600 dark:text-neutral-300",
+    icon: "text-current",
     badge:
-      "bg-slate-100 text-slate-700 border-slate-200 dark:bg-neutral-700/60 dark:text-neutral-300 dark:border-neutral-600",
+      "bg-slate-100 text-slate-600 border-slate-200 dark:bg-neutral-800 dark:text-neutral-300 dark:border-neutral-700",
     borderActive:
-      "border-slate-400 bg-slate-100/80 dark:border-neutral-500 dark:bg-neutral-800",
+      "border-blue-500 bg-blue-50/40 dark:border-neutral-400 dark:bg-neutral-800",
   },
 };
 
@@ -258,21 +258,21 @@ export function ServiceOrderTree({
                   <button
                     type="button"
                     onClick={() => onQuickAddInFolder(node.id, "song")}
-                    className="px-2 py-0.5 rounded-md bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-200 dark:bg-amber-500/15 dark:hover:bg-amber-500/25 dark:text-amber-300 dark:border-amber-500/35 text-[10px] font-semibold transition"
+                    className="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 dark:text-neutral-200 dark:border-neutral-700 text-[10px] font-medium transition"
                   >
                     + Song
                   </button>
                   <button
                     type="button"
                     onClick={() => onQuickAddInFolder(node.id, "bible")}
-                    className="px-2 py-0.5 rounded-md bg-sky-100 hover:bg-sky-200 text-sky-800 border border-sky-200 dark:bg-sky-500/15 dark:hover:bg-sky-500/25 dark:text-sky-300 dark:border-sky-500/35 text-[10px] font-semibold transition"
+                    className="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 dark:text-neutral-200 dark:border-neutral-700 text-[10px] font-medium transition"
                   >
                     + Bible
                   </button>
                   <button
                     type="button"
                     onClick={() => onQuickAddInFolder(node.id, "custom")}
-                    className="px-2 py-0.5 rounded-md bg-emerald-100 hover:bg-emerald-200 text-emerald-800 border border-emerald-200 dark:bg-emerald-500/15 dark:hover:bg-emerald-500/25 dark:text-emerald-300 dark:border-emerald-500/35 text-[10px] font-semibold transition"
+                    className="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 dark:text-neutral-200 dark:border-neutral-700 text-[10px] font-medium transition"
                   >
                     + Slides
                   </button>
@@ -357,21 +357,13 @@ export function ServiceOrderTree({
         >
           <div className="flex items-start justify-between gap-1.5">
             <div className="flex items-start gap-2 min-w-0">
-              <div
-                className={`mt-0.5 p-1 rounded-md shrink-0 ${
-                  node.type === "song"
-                    ? "bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300"
-                    : node.type === "bible"
-                      ? "bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300"
-                      : "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"
-                }`}
-              >
+              <div className="mt-0.5 p-1 rounded-md shrink-0 text-slate-500 dark:text-neutral-400">
                 {node.type === "song" ? (
-                  <Music className="w-3 h-3" />
+                  <Music className="w-3.5 h-3.5 text-current" />
                 ) : node.type === "bible" ? (
-                  <BookOpen className="w-3 h-3" />
+                  <BookOpen className="w-3.5 h-3.5 text-current" />
                 ) : (
-                  <Presentation className="w-3 h-3" />
+                  <Presentation className="w-3.5 h-3.5 text-current" />
                 )}
               </div>
               <div className="min-w-0">
@@ -380,7 +372,7 @@ export function ServiceOrderTree({
                     {title}
                   </span>
                   {isLive && (
-                    <span className="px-1.5 py-0.2 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 dark:bg-emerald-500 dark:text-neutral-950 dark:border-emerald-400 text-[9px] font-bold uppercase shrink-0">
+                    <span className="px-1.5 py-0.2 rounded bg-rose-600 text-white text-[9px] font-bold uppercase shrink-0">
                       Live
                     </span>
                   )}
@@ -393,7 +385,7 @@ export function ServiceOrderTree({
                     (() => {
                       const s = songs.find((x) => x.id === node.songId);
                       return s?.key ? (
-                        <span className="px-1 rounded bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300 font-medium">
+                        <span className="px-1 rounded border border-slate-200 dark:border-neutral-700 text-slate-600 dark:text-neutral-300 font-mono">
                           {s.key}
                         </span>
                       ) : null;

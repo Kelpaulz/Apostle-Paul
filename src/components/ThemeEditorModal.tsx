@@ -243,7 +243,7 @@ export function ThemeEditorModal({
       <div className="w-full max-w-4xl max-h-[92vh] flex flex-col rounded-2xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-2xl overflow-hidden">
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-neutral-800">
           <div className="flex items-center gap-2.5">
-            <Palette className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+            <Palette className="w-5 h-5 text-current" />
             <div>
               <h2 className="text-base font-bold text-slate-900 dark:text-white">
                 {isEditingExistingCustom
@@ -416,7 +416,7 @@ export function ThemeEditorModal({
                       onClick={() => mediaFileRef.current?.click()}
                       className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white dark:bg-neutral-800 hover:bg-slate-100 dark:hover:bg-neutral-700 border border-slate-200 dark:border-neutral-700 text-xs font-medium text-slate-800 dark:text-neutral-100 shrink-0 disabled:opacity-50"
                     >
-                      <Upload className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                      <Upload className="w-3.5 h-3.5 text-current" />
                       {uploadingMedia ? "Saving..." : "Upload File"}
                     </button>
                     <input

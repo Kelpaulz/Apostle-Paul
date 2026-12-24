@@ -116,7 +116,7 @@ export function FolderEditorModal({
       <div className="w-full max-w-md rounded-2xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-2xl overflow-hidden">
         <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-neutral-800">
           <div className="flex items-center gap-2.5">
-            <Folder className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+            <Folder className="w-5 h-5 text-current" />
             <div>
               <h2 className="text-sm font-bold text-slate-900 dark:text-white">
                 {folder
@@ -199,7 +199,7 @@ export function FolderEditorModal({
 
           <div>
             <label className="flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-neutral-300 mb-1.5">
-              <Palette className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+              <Palette className="w-3.5 h-3.5 text-current" />
               Folder Backdrop Theme (Optional)
             </label>
             <select
