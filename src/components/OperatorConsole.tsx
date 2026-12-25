@@ -1673,7 +1673,7 @@ export function OperatorConsole() {
   return (
     <div className="h-screen flex bg-slate-50 dark:bg-neutral-950 text-slate-900 dark:text-neutral-100 overflow-hidden">
       {/* DESKTOP LEFT NAVIGATION RAIL */}
-      <aside className="hidden md:flex w-52 lg:w-56 shrink-0 border-r border-slate-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 flex-col justify-between p-3.5">
+      <aside className="hidden lg:flex w-56 shrink-0 border-r border-slate-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 flex-col justify-between p-3.5">
         <div className="space-y-5">
           <div className="flex items-center gap-2.5 px-2 pt-1">
             <div className="w-8 h-8 rounded-lg bg-slate-900 text-white dark:bg-white dark:text-neutral-950 border border-slate-900 dark:border-white flex items-center justify-center shadow-sm font-extrabold text-xs tracking-tight shrink-0">
@@ -1731,7 +1731,7 @@ export function OperatorConsole() {
 
       {/* MOBILE SLIDE-OVER NAVIGATION DRAWER */}
       {mobileNavOpen && (
-        <div className="fixed inset-0 z-50 md:hidden flex">
+        <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
             className="fixed inset-0 bg-black/60 backdrop-blur-xs"
             onClick={() => setMobileNavOpen(false)}
@@ -1898,14 +1898,14 @@ export function OperatorConsole() {
       {/* MAIN CONTENT SHELL */}
       <div className="flex-1 min-w-0 flex flex-col overflow-hidden">
         {/* CONSOLIDATED DESKTOP BROADCAST TOP HEADER BAR */}
-        <header className="hidden md:flex relative z-40 shrink-0 h-14 px-4 sm:px-5 items-center justify-between gap-3 border-b border-slate-200 dark:border-neutral-800 bg-white dark:bg-neutral-900">
+        <header className="hidden lg:flex relative z-40 shrink-0 h-14 px-4 sm:px-5 items-center justify-between gap-3 border-b border-slate-200 dark:border-neutral-800 bg-white dark:bg-neutral-900">
           <div className="flex items-center gap-2 min-w-0 shrink-0">
             <div className="inline-flex items-center gap-1 rounded-xl bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-800 p-1 shrink-0">
               <select
                 value={activeService?.id ?? ""}
                 onChange={(e) => switchActiveService(e.target.value)}
                 aria-label="Active Service Plan"
-                className="bg-transparent px-2 py-1 text-xs font-semibold text-slate-800 dark:text-white focus:outline-none max-w-[200px] truncate shrink-0"
+                className="bg-transparent px-2 py-1 text-xs font-semibold text-slate-800 dark:text-white focus:outline-none max-w-[155px] xl:max-w-[200px] truncate shrink-0"
               >
                 {services.map((svc) => (
                   <option
@@ -1941,10 +1941,11 @@ export function OperatorConsole() {
               type="button"
               onClick={() => setShowCommandPalette(true)}
               title="Quick Jump & Instant Scripture (Cmd/Ctrl + K)"
+              aria-label="Quick Jump"
               className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-800 text-xs text-slate-500 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-white transition shrink-0 whitespace-nowrap"
             >
               <Search className="w-3.5 h-3.5 text-current" />
-              <span>Quick Jump</span>
+              <span className="hidden xl:inline">Quick Jump</span>
               <kbd className="text-[10px] font-mono px-1 py-0.2 rounded border border-slate-200 dark:border-neutral-700">
                 ⌘K
               </kbd>
@@ -1957,7 +1958,8 @@ export function OperatorConsole() {
               <button
                 type="button"
                 onClick={() => togglePanic("black")}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
+                aria-label="Black Out Screen"
+                className={`inline-flex items-center gap-1.5 px-2 xl:px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
                   panicMode === "black"
                     ? "bg-rose-600 text-white shadow-sm"
                     : "text-slate-600 dark:text-neutral-300 hover:bg-slate-200/70 dark:hover:bg-neutral-800"
@@ -1965,12 +1967,13 @@ export function OperatorConsole() {
                 title="Black Out Screen (B)"
               >
                 <EyeOff className="w-3.5 h-3.5 text-current" />
-                Black
+                <span className="hidden xl:inline">Black</span>
               </button>
               <button
                 type="button"
                 onClick={() => togglePanic("clear")}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
+                aria-label="Clear Text"
+                className={`inline-flex items-center gap-1.5 px-2 xl:px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
                   panicMode === "clear"
                     ? "bg-blue-600 text-white shadow-sm"
                     : "text-slate-600 dark:text-neutral-300 hover:bg-slate-200/70 dark:hover:bg-neutral-800"
@@ -1978,12 +1981,13 @@ export function OperatorConsole() {
                 title="Clear Text / Keep Background (C)"
               >
                 <Eye className="w-3.5 h-3.5 text-current" />
-                Clear
+                <span className="hidden xl:inline">Clear</span>
               </button>
               <button
                 type="button"
                 onClick={() => togglePanic("logo")}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
+                aria-label="Logo Slide"
+                className={`inline-flex items-center gap-1.5 px-2 xl:px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
                   panicMode === "logo"
                     ? "bg-blue-600 text-white shadow-sm"
                     : "text-slate-600 dark:text-neutral-300 hover:bg-slate-200/70 dark:hover:bg-neutral-800"
@@ -1991,7 +1995,7 @@ export function OperatorConsole() {
                 title="Welcome / Church Logo Slide (L)"
               >
                 <Tv className="w-3.5 h-3.5 text-current" />
-                Logo
+                <span className="hidden xl:inline">Logo</span>
               </button>
 
               {/* Audience Alert Popover */}
@@ -1999,7 +2003,8 @@ export function OperatorConsole() {
                 <button
                   type="button"
                   onClick={() => setAlertPopoverOpen((v) => !v)}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
+                  aria-label="Audience Alert"
+                  className={`inline-flex items-center gap-1.5 px-2 xl:px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
                     alert.active
                       ? "bg-rose-600 text-white shadow-sm"
                       : "text-slate-600 dark:text-neutral-300 hover:bg-slate-200/70 dark:hover:bg-neutral-800"
@@ -2007,7 +2012,7 @@ export function OperatorConsole() {
                   title="Send Lower-Third Alert Ticker"
                 >
                   <Bell className="w-3.5 h-3.5 text-current" />
-                  Alert
+                  <span className="hidden xl:inline">Alert</span>
                 </button>
                 {alertPopoverOpen && (
                   <div className="absolute right-0 mt-2 w-72 rounded-xl bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-700 shadow-2xl p-3 space-y-2.5 z-50">
@@ -2090,14 +2095,14 @@ export function OperatorConsole() {
                 onClick={() => setOutputsMenuOpen((v) => !v)}
                 aria-expanded={outputsMenuOpen}
                 aria-haspopup="menu"
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+                className={`inline-flex items-center gap-1.5 px-2.5 xl:px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
                   outputsMenuOpen
                     ? "bg-slate-100 border-slate-300 text-slate-900 dark:bg-neutral-800 dark:border-neutral-600 dark:text-white"
                     : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100 dark:bg-neutral-950 dark:border-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-800"
                 }`}
               >
                 <Monitor className="w-3.5 h-3.5 text-current" />
-                Outputs
+                <span className="hidden xl:inline">Outputs</span>
                 <ChevronDown
                   className={`w-3.5 h-3.5 text-current transition-transform ${
                     outputsMenuOpen ? "rotate-180" : ""
@@ -2134,15 +2139,15 @@ export function OperatorConsole() {
           </div>
         </header>
 
-        {/* COMPACT MOBILE TOP BAR (< 768px): [AP ▾] [Service ▾] [Black] [Clear] */}
-        <header className="flex md:hidden shrink-0 h-13 px-3 py-2 items-center justify-between gap-2 border-b border-slate-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 overflow-hidden">
+        {/* COMPACT MOBILE TOP BAR (< 768px): [AP ▾] [Service ▾] [⌘K] [Live dot] */}
+        <header className="flex lg:hidden relative z-40 shrink-0 h-14 px-3 items-center justify-between gap-2 border-b border-slate-200 dark:border-neutral-800 bg-white dark:bg-neutral-900">
           <div className="flex items-center gap-2 min-w-0 flex-1">
             <button
               type="button"
               onClick={() => setMobileNavOpen((v) => !v)}
               aria-label="Toggle navigation & tools menu"
               aria-expanded={mobileNavOpen}
-              className="inline-flex items-center gap-1 px-2 h-8 rounded-lg bg-slate-900 text-white dark:bg-white dark:text-neutral-950 font-extrabold text-[11px] shrink-0 active:scale-[0.98] transition"
+              className="inline-flex items-center gap-1 px-2.5 h-9 rounded-lg bg-slate-900 text-white dark:bg-white dark:text-neutral-950 font-extrabold text-xs shrink-0 active:scale-[0.98] transition"
             >
               <span>AP</span>
               <ChevronDown
@@ -2155,7 +2160,7 @@ export function OperatorConsole() {
               value={activeService?.id ?? ""}
               onChange={(e) => switchActiveService(e.target.value)}
               aria-label="Active Service Plan"
-              className="min-w-0 flex-1 truncate bg-transparent text-xs font-bold text-slate-900 dark:text-white focus:outline-none"
+              className="min-w-0 flex-1 truncate bg-transparent text-xs font-semibold text-slate-900 dark:text-white focus:outline-none"
             >
               {services.map((svc) => (
                 <option
@@ -2172,76 +2177,63 @@ export function OperatorConsole() {
           <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
-              onClick={() => togglePanic("black")}
-              className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition ${
-                panicMode === "black"
-                  ? "bg-rose-600 text-white border-rose-600"
-                  : "bg-slate-50 text-slate-700 border-slate-200 dark:bg-neutral-950 dark:text-neutral-200 dark:border-neutral-700"
-              }`}
+              onClick={() => setShowCommandPalette(true)}
+              aria-label="Quick Jump search"
+              className="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-800 text-slate-700 dark:text-neutral-200 active:scale-[0.98] transition"
             >
-              Black
+              <Search className="w-4 h-4 text-current" />
             </button>
             <button
               type="button"
-              onClick={() => togglePanic("clear")}
-              className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition ${
-                panicMode === "clear"
-                  ? "bg-blue-600 text-white border-slate-400 dark:border-neutral-400"
-                  : "bg-slate-50 text-slate-700 border-slate-200 dark:bg-neutral-950 dark:text-neutral-200 dark:border-neutral-700"
+              onClick={() => setInstantLive((v) => !v)}
+              className={`inline-flex items-center gap-1.5 px-2.5 h-9 rounded-lg text-[11px] font-semibold border transition ${
+                instantLive
+                  ? "bg-slate-900 text-white border-slate-900 dark:bg-white dark:text-neutral-950 dark:border-white"
+                  : "bg-slate-50 text-slate-700 border-slate-200 dark:bg-neutral-950 dark:text-neutral-300 dark:border-neutral-800"
               }`}
+              title="Toggle Instant Live vs Staged Preview"
             >
-              Clear
+              <Radio className="w-3.5 h-3.5 text-current" />
+              <span>{instantLive ? "Live" : "Staged"}</span>
             </button>
           </div>
         </header>
 
-        {/* PINNED COMPACT MOBILE 16:9 PREVIEW + NEXT STRIP + TAB SWITCHER (< 768px, Live Service only) */}
-        {activeTab === "slides" && (
-          <div className="md:hidden shrink-0 border-b border-slate-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 px-3 pt-2.5 pb-2 space-y-2">
-            <div className="flex items-start gap-2.5">
-              <div className="w-36 shrink-0">
-                <div className="aspect-video w-full rounded-lg overflow-hidden border border-slate-300 dark:border-neutral-700 bg-black relative">
-                  <ProjectionCanvas
-                    slide={currentLiveSlide}
-                    panicMode={panicMode}
-                    display={display}
-                    countdown={countdown}
-                    alert={alert}
-                  />
-                  <span
-                    className={`absolute top-1 left-1 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider ${
-                      panicMode === "black"
-                        ? "bg-rose-600 text-white"
-                        : panicMode !== "none"
-                          ? "bg-amber-500 text-neutral-950"
-                          : "bg-emerald-500 text-neutral-950"
-                    }`}
-                  >
-                    {panicMode === "none" ? "PGM" : panicMode}
-                  </span>
-                </div>
-              </div>
-              <div className="min-w-0 flex-1 flex flex-col justify-between gap-1.5">
-                <div className="text-xs font-bold text-slate-900 dark:text-white truncate">
-                  {previewItemId === "adhoc-bible" && adhocBible
-                    ? adhocBible.reference
-                    : previewServiceItem
-                      ? getServiceItemTitle(previewServiceItem, songs)
-                      : "Select item"}
-                </div>
-                <div className="rounded-md bg-slate-50 dark:bg-neutral-950 border border-slate-200/80 dark:border-neutral-800 px-2 py-1 text-[10px] text-slate-600 dark:text-neutral-300 overflow-hidden">
-                  <p className="line-clamp-2 leading-tight">
-                    <span className="font-bold uppercase tracking-wider text-slate-400 mr-1">
-                      Next:
-                    </span>
-                    {nextLiveSlide
-                      ? `${nextLiveSlide.sectionShortLabel ?? nextLiveSlide.reference ?? ""} ${nextLiveSlide.text}`
-                      : "End of item"}
-                  </p>
-                </div>
-              </div>
+        {/* PINNED MOBILE 16:9 PROGRAM OUTPUT (~1/3 SCREEN) + NEXT STRIP (consistent across all mobile views) */}
+        <div className="lg:hidden shrink-0 border-b border-slate-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 px-3 pt-2.5 pb-2.5 space-y-2">
+          <div className="flex flex-col gap-2">
+            <div className="aspect-video w-full max-w-[520px] max-h-[26vh] mx-auto rounded-xl overflow-hidden border border-slate-300 dark:border-neutral-700 bg-black relative shadow-sm">
+              <ProjectionCanvas
+                slide={currentLiveSlide}
+                panicMode={panicMode}
+                display={display}
+                countdown={countdown}
+                alert={alert}
+              />
+              <span
+                className={`absolute top-2 left-2 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider ${
+                  panicMode === "black"
+                    ? "bg-rose-600 text-white"
+                    : "bg-neutral-950/85 text-white border border-white/15"
+                }`}
+              >
+                {panicMode === "none" ? "PGM" : panicMode}
+              </span>
             </div>
 
+            <div className="flex items-center justify-between gap-2 rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200/80 dark:border-neutral-800 px-2.5 py-1.5 text-[11px] text-slate-600 dark:text-neutral-300 overflow-hidden">
+              <span className="font-semibold uppercase tracking-wider text-[9px] text-slate-400 dark:text-neutral-500 shrink-0">
+                Next
+              </span>
+              <p className="truncate flex-1 min-w-0 leading-snug">
+                {nextLiveSlide
+                  ? `${nextLiveSlide.sectionShortLabel ?? nextLiveSlide.reference ?? ""} ${nextLiveSlide.text}`
+                  : "End of item"}
+              </p>
+            </div>
+          </div>
+
+          {activeTab === "slides" && (
             <div className="grid grid-cols-4 gap-1 rounded-xl bg-slate-100 dark:bg-neutral-950 p-1 border border-slate-200/80 dark:border-neutral-800">
               {(
                 [
@@ -2255,9 +2247,9 @@ export function OperatorConsole() {
                   key={tab.id}
                   type="button"
                   onClick={() => setMobileLiveTab(tab.id)}
-                  className={`py-1.5 rounded-lg text-[11px] font-semibold transition ${
+                  className={`min-h-[36px] rounded-lg text-xs font-semibold transition ${
                     mobileLiveTab === tab.id
-                      ? "bg-white text-blue-600 shadow-sm dark:bg-neutral-800 dark:text-white"
+                      ? "bg-white text-slate-900 shadow-xs dark:bg-neutral-800 dark:text-white"
                       : "text-slate-600 dark:text-neutral-400"
                   }`}
                 >
@@ -2265,15 +2257,15 @@ export function OperatorConsole() {
                 </button>
               ))}
             </div>
-          </div>
-        )}
+          )}
+        </div>
 
         {/* SCROLLABLE WORKSPACE BODY */}
         <div
           className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden"
           style={{ overflowAnchor: "none", scrollbarGutter: "stable" }}
         >
-          <div className="w-full px-3 sm:px-5 pt-4 pb-24 md:pb-6 space-y-4">
+          <div className="w-full px-3 sm:px-5 pt-4 pb-24 lg:pb-6 space-y-4">
             {sectionMeta && (
               <div className="pb-1">
                 <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
@@ -2410,7 +2402,7 @@ export function OperatorConsole() {
 
                 {/* MOBILE-ONLY BIBLE & SONGS TABS */}
                 {mobileLiveTab === "bible" && (
-                  <div className="md:hidden col-span-1">
+                  <div className="lg:hidden col-span-1">
                     <BiblePanel
                       inputRef={bibleInputRef}
                       folders={serviceFolders}
@@ -2428,7 +2420,7 @@ export function OperatorConsole() {
                 )}
 
                 {mobileLiveTab === "library" && (
-                  <div className="md:hidden col-span-1">
+                  <div className="lg:hidden col-span-1">
                     <LibraryPanel
                       songs={songs}
                       folders={serviceFolders}
@@ -2464,7 +2456,7 @@ export function OperatorConsole() {
                     title="Active Item & Program Output"
                     isHidden={Boolean(hiddenSections["live.activeOutput"])}
                     onToggleHidden={toggleSection}
-                    className={`hidden md:block shrink-0 transition-[min-height] duration-300 ease-in-out ${
+                    className={`hidden lg:block shrink-0 transition-[min-height] duration-300 ease-in-out ${
                       hiddenSections["live.activeOutput"]
                         ? "min-h-0"
                         : hiddenSections["live.slidesGrid"]
@@ -2488,18 +2480,63 @@ export function OperatorConsole() {
                       </span>
                     }
                   >
-                    <div
-                      className={`flex flex-col xl:flex-row gap-6 items-center ${
-                        hiddenSections["live.slidesGrid"] ? "pt-2" : "py-1"
-                      }`}
-                    >
-                      <div
-                        className={`shrink-0 min-w-0 flex flex-col gap-3.5 transition-[width] duration-300 ease-in-out ${
-                          hiddenSections["live.slidesGrid"]
-                            ? "xl:w-56 2xl:w-64"
-                            : "xl:w-60 2xl:w-64"
-                        }`}
-                      >
+                    {/* Program Output ON TOP, Active Item details & controls UNDER */}
+                    <div className="flex flex-col gap-4 items-center">
+                      <div className="w-full flex flex-col items-center gap-2">
+                        <div
+                          className={`aspect-video w-full mx-auto rounded-xl overflow-hidden border border-slate-300 dark:border-neutral-700 shadow-lg bg-black transition-[max-height] duration-300 ease-in-out ${
+                            hiddenSections["live.slidesGrid"]
+                              ? "max-w-[780px] max-h-[440px]"
+                              : "max-w-[600px] max-h-[300px]"
+                          }`}
+                        >
+                          <ProjectionCanvas
+                            slide={currentLiveSlide}
+                            panicMode={panicMode}
+                            display={display}
+                            countdown={countdown}
+                            alert={alert}
+                          />
+                        </div>
+
+                        <div className="w-full max-w-[680px] rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-800 px-3 py-1.5 flex items-center justify-center gap-2 text-center">
+                          <span className="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 dark:bg-neutral-800 dark:text-neutral-300 text-[9px] font-bold uppercase tracking-wider shrink-0">
+                            Next
+                          </span>
+                          <p className="text-[11px] text-slate-600 dark:text-neutral-300 truncate">
+                            {nextLiveSlide
+                              ? `${nextLiveSlide.sectionShortLabel ?? nextLiveSlide.reference ? `[${nextLiveSlide.sectionShortLabel ?? nextLiveSlide.reference}] ` : ""}${nextLiveSlide.text}`
+                              : "End of current item"}
+                          </p>
+                        </div>
+
+                        {(countdown.active || alert.active) && (
+                          <div className="flex flex-wrap justify-center gap-1.5">
+                            {countdown.active && (
+                              <button
+                                type="button"
+                                onClick={() => setActiveTab("tools")}
+                                className="px-2 py-0.5 rounded-md border border-slate-200 bg-slate-100 text-slate-800 dark:bg-neutral-800 dark:text-neutral-200 dark:border-neutral-700 text-[10px] font-mono font-semibold"
+                              >
+                                ⏱ {formatCountdown(countdown.remainingSeconds)}
+                              </button>
+                            )}
+                            {alert.active && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setAlert((prev) => ({ ...prev, active: false }))
+                                }
+                                className="px-2 py-0.5 rounded-md bg-rose-600 text-white text-[10px] font-semibold"
+                              >
+                                Alert On Air (Click to Hide)
+                              </button>
+                            )}
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="w-full pt-3 border-t border-slate-100 dark:border-neutral-800 flex flex-col items-center text-center gap-3">
                         <div className="space-y-2">
                           <div className="flex flex-wrap items-center gap-2">
                             {previewLeafCtx?.parentFolderName && (
@@ -2721,111 +2758,71 @@ export function OperatorConsole() {
                           </div>
                         )}
                       </div>
-
-                      {/* Large Centered 16:9 Program Canvas + Distinct Next Slide Preview Strip */}
-                      <div className="flex-1 min-w-0 w-full flex flex-col items-center justify-center gap-2.5">
-                        <div className="w-full flex items-center justify-center">
-                          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-neutral-400">
-                            Program Output · 16:9
-                          </span>
-                        </div>
-
-                        <div
-                          className={`aspect-video w-full mx-auto rounded-xl overflow-hidden border border-slate-300 dark:border-neutral-700 shadow-lg bg-black transition-[max-height] duration-300 ease-in-out ${
-                            hiddenSections["live.slidesGrid"]
-                              ? "max-h-[480px]"
-                              : "max-h-[360px]"
-                          }`}
-                        >
-                          <ProjectionCanvas
-                            slide={currentLiveSlide}
-                            panicMode={panicMode}
-                            display={display}
-                            countdown={countdown}
-                            alert={alert}
-                          />
-                        </div>
-
-                        <div className="w-full rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-800 px-3 py-2 flex items-center justify-center gap-2 text-center">
-                          <span className="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 dark:bg-neutral-800 dark:text-neutral-300 text-[9px] font-bold uppercase tracking-wider shrink-0 mt-0.5">
-                            Next
-                          </span>
-                          <p className="text-[11px] text-slate-600 dark:text-neutral-300 line-clamp-2 leading-snug">
-                            {nextLiveSlide
-                              ? `${nextLiveSlide.sectionShortLabel ?? nextLiveSlide.reference ? `[${nextLiveSlide.sectionShortLabel ?? nextLiveSlide.reference}] ` : ""}${nextLiveSlide.text}`
-                              : "End of current item"}
-                          </p>
-                        </div>
-
-                        {(countdown.active || alert.active) && (
-                          <div className="flex flex-wrap gap-1.5">
-                            {countdown.active && (
-                              <button
-                                type="button"
-                                onClick={() => setActiveTab("tools")}
-                                className="px-2 py-0.5 rounded-md border border-slate-200 bg-slate-100 text-slate-800 dark:bg-neutral-800 dark:text-neutral-200 dark:border-neutral-700 text-[10px] font-mono font-semibold"
-                              >
-                                ⏱ {formatCountdown(countdown.remainingSeconds)}
-                              </button>
-                            )}
-                            {alert.active && (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setAlert((prev) => ({ ...prev, active: false }))
-                                }
-                                className="px-2 py-0.5 rounded-md bg-rose-600 text-white text-[10px] font-semibold"
-                              >
-                                Alert On Air (Click to Hide)
-                              </button>
-                            )}
-                          </div>
-                        )}
-                      </div>
                     </div>
                   </SectionCard>
 
-                  {/* MOBILE COMPACT ACTION STRIP FOR ACTIVE ITEM */}
+                  {/* MOBILE COMPACT ACTION CARD FOR ACTIVE SONG */}
                   {activeSongObj && (
-                    <div className="md:hidden flex flex-wrap items-center gap-1.5">
-                      <div className="inline-flex items-center rounded-lg border border-slate-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 p-0.5">
+                    <div className="lg:hidden rounded-xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-3 space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="inline-flex items-center rounded-lg border border-slate-200 dark:border-neutral-700 bg-slate-50 dark:bg-neutral-950 p-0.5">
+                          <button
+                            type="button"
+                            onClick={() => handleTransposeActiveSong(-1)}
+                            aria-label="Transpose key down"
+                            className="min-h-[34px] px-2.5 rounded-md text-xs font-semibold text-slate-700 dark:text-neutral-200 hover:bg-slate-200/70 dark:hover:bg-neutral-800"
+                          >
+                            −1
+                          </button>
+                          <span className="px-2.5 text-[11px] font-mono font-semibold text-slate-900 dark:text-white">
+                            {activeSongObj.key ? `Key ${activeSongObj.key}` : "Key"}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleTransposeActiveSong(1)}
+                            aria-label="Transpose key up"
+                            className="min-h-[34px] px-2.5 rounded-md text-xs font-semibold text-slate-700 dark:text-neutral-200 hover:bg-slate-200/70 dark:hover:bg-neutral-800"
+                          >
+                            +1
+                          </button>
+                        </div>
+
                         <button
                           type="button"
-                          onClick={() => handleTransposeActiveSong(-1)}
-                          className="px-2 py-1 rounded text-xs font-bold text-slate-700 dark:text-neutral-200"
+                          onClick={() => setEditingSong(activeSongObj)}
+                          className="min-h-[34px] inline-flex items-center gap-1.5 px-3 rounded-lg bg-slate-100 dark:bg-neutral-800 border border-slate-200 dark:border-neutral-700 text-xs font-medium text-slate-800 dark:text-neutral-100"
                         >
-                          −1
-                        </button>
-                        <span className="px-1.5 text-[10px] font-semibold text-violet-600 dark:text-violet-300">
-                          {activeSongObj.key || "Key"}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => handleTransposeActiveSong(1)}
-                          className="px-2 py-1 rounded text-xs font-bold text-slate-700 dark:text-neutral-200"
-                        >
-                          +1
+                          <Edit3 className="w-3.5 h-3.5 text-current" />
+                          Edit Song
                         </button>
                       </div>
-                      {uniqueSongSectionJumps.map((jump) => {
-                        const activeJump =
-                          previewSlides[clampedPreviewIndex]?.sectionId ===
-                          jump.sectionId;
-                        return (
-                          <button
-                            key={jump.sectionId}
-                            type="button"
-                            onClick={() => selectSlideAt(jump.slideIndex)}
-                            className={`px-2 py-1 rounded-lg text-[11px] font-bold border ${
-                              activeJump
-                                ? "bg-blue-600 text-white border-slate-400 dark:border-neutral-400 dark:bg-white dark:text-neutral-950"
-                                : "bg-white text-slate-700 border-slate-200 dark:bg-neutral-900 dark:text-neutral-200 dark:border-neutral-700"
-                            }`}
-                          >
-                            {jump.shortLabel}
-                          </button>
-                        );
-                      })}
+
+                      {uniqueSongSectionJumps.length > 0 && (
+                        <div className="flex items-center gap-1.5 overflow-x-auto pt-2 border-t border-slate-100 dark:border-neutral-800">
+                          <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-neutral-500 shrink-0 mr-0.5">
+                            Jump
+                          </span>
+                          {uniqueSongSectionJumps.map((jump) => {
+                            const activeJump =
+                              previewSlides[clampedPreviewIndex]?.sectionId ===
+                              jump.sectionId;
+                            return (
+                              <button
+                                key={jump.sectionId}
+                                type="button"
+                                onClick={() => selectSlideAt(jump.slideIndex)}
+                                className={`min-h-[34px] px-3 rounded-lg text-xs font-semibold border shrink-0 transition ${
+                                  activeJump
+                                    ? "bg-slate-900 text-white border-slate-900 dark:bg-white dark:text-neutral-950 dark:border-white"
+                                    : "bg-slate-50 text-slate-700 border-slate-200 dark:bg-neutral-950 dark:text-neutral-200 dark:border-neutral-700"
+                                }`}
+                              >
+                                {jump.shortLabel}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
                     </div>
                   )}
 
@@ -2870,7 +2867,7 @@ export function OperatorConsole() {
                         </p>
                       </div>
                     ) : (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2.5 max-h-[260px] overflow-y-auto pr-0.5">
+                      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2.5 lg:max-h-[260px] lg:overflow-y-auto lg:pr-0.5">
                         {previewSlides.map((slide, idx) => {
                           const isPreviewActive = idx === clampedPreviewIndex;
                           const isLiveActive =
@@ -2945,7 +2942,7 @@ export function OperatorConsole() {
                       </div>
                     )}
 
-                    <div className="pt-3 border-t border-slate-100 dark:border-neutral-800 hidden md:flex flex-wrap items-center justify-between gap-2">
+                    <div className="pt-3 border-t border-slate-100 dark:border-neutral-800 hidden lg:flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
@@ -3251,7 +3248,7 @@ export function OperatorConsole() {
 
         {/* STICKY MOBILE BOTTOM THUMB-BAR (min 44px tap targets) */}
         {activeTab === "slides" && (
-          <div className="md:hidden shrink-0 border-t border-slate-200 dark:border-neutral-800 bg-white/95 dark:bg-neutral-900/95 backdrop-blur px-2 py-2 grid grid-cols-4 gap-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+          <div className="lg:hidden shrink-0 border-t border-slate-200 dark:border-neutral-800 bg-white/95 dark:bg-neutral-900/95 backdrop-blur px-2 py-2 grid grid-cols-4 gap-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
             <button
               type="button"
               onClick={() => stepSlide(-1)}
@@ -3295,11 +3292,11 @@ export function OperatorConsole() {
               onClick={() => togglePanic("clear")}
               className={`min-h-[44px] inline-flex items-center justify-center gap-1 rounded-xl text-xs font-bold border active:scale-[0.98] transition ${
                 panicMode === "clear"
-                  ? "bg-amber-500 text-neutral-950 border-amber-500"
+                  ? "bg-slate-900 text-white border-slate-900 dark:bg-white dark:text-neutral-950 dark:border-white"
                   : "bg-slate-50 text-slate-800 border-slate-200 dark:bg-neutral-950 dark:text-neutral-200 dark:border-neutral-700"
               }`}
             >
-              <Eye className="w-4 h-4" />
+              <Eye className="w-4 h-4 text-current" />
               Clear
             </button>
           </div>
