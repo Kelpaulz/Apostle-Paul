@@ -464,8 +464,20 @@ export function OperatorConsole() {
         setSongs((prev) => {
           const existingIds = new Set(prev.map((s) => s.id));
           const toAdd = bundledSongs.filter((s) => !existingIds.has(s.id));
-          if (toAdd.length === 0) return prev;
-          return [...prev, ...toAdd];
+          const merged = toAdd.length > 0 ? [...prev, ...toAdd] : prev;
+          // Ensure every hymn without a songNumber gets a stable sequential number
+          let maxNum = merged.reduce(
+            (m, s) => (s.songNumber && s.songNumber > m ? s.songNumber : m),
+            0
+          );
+          let assignedAny = false;
+          const numbered = merged.map((s) => {
+            if (s.songNumber && s.songNumber > 0) return s;
+            assignedAny = true;
+            maxNum += 1;
+            return { ...s, songNumber: maxNum };
+          });
+          return toAdd.length === 0 && !assignedAny ? prev : numbered;
         });
       })
       .catch(() => {
@@ -1114,16 +1126,29 @@ export function OperatorConsole() {
       if (exists) {
         return prev.map((s) => (s.id === saved.id ? saved : s));
       }
-      return [saved, ...prev];
+      const maxNum = prev.reduce(
+        (m, s) => (s.songNumber && s.songNumber > m ? s.songNumber : m),
+        0
+      );
+      const withNumber =
+        saved.songNumber && saved.songNumber > 0
+          ? saved
+          : { ...saved, songNumber: maxNum + 1 };
+      return [withNumber, ...prev];
     });
     setEditingSong(null);
     showToast(`Saved "${saved.title}"`);
   };
 
   const handleDuplicateSong = (song: Song) => {
+    const maxNum = songs.reduce(
+      (m, s) => (s.songNumber && s.songNumber > m ? s.songNumber : m),
+      0
+    );
     const copy: Song = {
       ...song,
       id: `song-${Date.now()}`,
+      songNumber: maxNum + 1,
       title: `${song.title} (Copy)`,
       updatedAt: new Date().toISOString(),
     };
@@ -1134,7 +1159,20 @@ export function OperatorConsole() {
   const handleImportSongs = (imported: Song[]) => {
     setSongs((prev) => {
       const existingIds = new Set(prev.map((s) => s.id));
-      const uniqueNew = imported.filter((s) => !existingIds.has(s.id));
+      let maxNum = prev.reduce(
+        (m, s) => (s.songNumber && s.songNumber > m ? s.songNumber : m),
+        0
+      );
+      for (const s of imported) {
+        if (s.songNumber && s.songNumber > maxNum) maxNum = s.songNumber;
+      }
+      const uniqueNew = imported
+        .filter((s) => !existingIds.has(s.id))
+        .map((s) => {
+          if (s.songNumber && s.songNumber > 0) return s;
+          maxNum += 1;
+          return { ...s, songNumber: maxNum };
+        });
       return [...uniqueNew, ...prev];
     });
     showToast(

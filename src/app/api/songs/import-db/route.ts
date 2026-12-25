@@ -204,9 +204,14 @@ export async function POST(req: NextRequest) {
         `Song ${row.song_num ?? row.id}`;
       const author = (row.author && String(row.author).trim()) || "Songbook";
       const key = row.key && String(row.key).trim() ? String(row.key).trim() : undefined;
+      const parsedNum =
+        row.song_num !== null && row.song_num !== undefined && String(row.song_num).trim() !== ""
+          ? Number(row.song_num)
+          : NaN;
 
       songs.push({
         id: sid,
+        songNumber: Number.isFinite(parsedNum) && parsedNum > 0 ? parsedNum : undefined,
         title,
         author,
         key,

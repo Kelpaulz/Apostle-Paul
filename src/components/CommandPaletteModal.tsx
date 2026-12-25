@@ -52,15 +52,36 @@ export function CommandPaletteModal({
   const matchingSongs = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return songs.slice(0, 6);
-    return songs
-      .filter(
-        (s) =>
-          s.title.toLowerCase().includes(q) ||
-          s.author.toLowerCase().includes(q) ||
-          (s.ccli && s.ccli.includes(q)) ||
-          (s.key && s.key.toLowerCase() === q)
-      )
-      .slice(0, 8);
+    const numericMatch = q.match(/^#?\s*(\d+)$/);
+    const exactNum = numericMatch ? Number(numericMatch[1]) : null;
+    const numStr = numericMatch ? String(Number(numericMatch[1])) : null;
+
+    const list = songs.filter((s) => {
+      if (exactNum !== null && s.songNumber === exactNum) return true;
+      if (
+        numStr &&
+        s.songNumber !== undefined &&
+        String(s.songNumber).startsWith(numStr)
+      ) {
+        return true;
+      }
+      return (
+        s.title.toLowerCase().includes(q) ||
+        s.author.toLowerCase().includes(q) ||
+        (s.ccli && s.ccli.includes(q)) ||
+        (s.key && s.key.toLowerCase() === q)
+      );
+    });
+
+    if (exactNum !== null) {
+      list.sort((a, b) => {
+        const aExact = a.songNumber === exactNum ? 0 : 1;
+        const bExact = b.songNumber === exactNum ? 0 : 1;
+        if (aExact !== bExact) return aExact - bExact;
+        return (a.songNumber ?? 999999) - (b.songNumber ?? 999999);
+      });
+    }
+    return list.slice(0, 8);
   }, [songs, query]);
 
   const results = useMemo(() => {
@@ -157,7 +178,7 @@ export function CommandPaletteModal({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Type scripture (e.g. Romans 8:28-30) or song title..."
+            placeholder="Type hymn # (e.g. #42), scripture (Romans 8:28), or song title..."
             className="flex-1 min-w-0 bg-transparent text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-neutral-500 focus:outline-none"
           />
           <button
@@ -238,6 +259,11 @@ export function CommandPaletteModal({
                     <Music className="w-4 h-4 shrink-0 text-current" />
                     <span className="min-w-0">
                       <span className="block text-xs font-semibold truncate">
+                        {item.song.songNumber ? (
+                          <span className="font-mono opacity-75 mr-1.5">
+                            #{item.song.songNumber}
+                          </span>
+                        ) : null}
                         {item.song.title}
                       </span>
                       <span

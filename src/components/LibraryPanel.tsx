@@ -112,7 +112,19 @@ export function LibraryPanel({
   const filteredSongs = useMemo(() => {
     const q = search.trim().toLowerCase();
     if (!q) return songs;
-    return songs.filter((s) => {
+    const numericMatch = q.match(/^#?\s*(\d+)$/);
+    const exactNum = numericMatch ? Number(numericMatch[1]) : null;
+    const numStr = numericMatch ? String(Number(numericMatch[1])) : null;
+
+    const matches = songs.filter((s) => {
+      if (exactNum !== null && s.songNumber === exactNum) return true;
+      if (
+        numStr &&
+        s.songNumber !== undefined &&
+        String(s.songNumber).startsWith(numStr)
+      ) {
+        return true;
+      }
       if (
         s.title.toLowerCase().includes(q) ||
         s.author.toLowerCase().includes(q) ||
@@ -125,6 +137,16 @@ export function LibraryPanel({
         stripChords(sec.lyrics).toLowerCase().includes(q)
       );
     });
+
+    if (exactNum !== null) {
+      matches.sort((a, b) => {
+        const aExact = a.songNumber === exactNum ? 0 : 1;
+        const bExact = b.songNumber === exactNum ? 0 : 1;
+        if (aExact !== bExact) return aExact - bExact;
+        return (a.songNumber ?? 999999) - (b.songNumber ?? 999999);
+      });
+    }
+    return matches;
   }, [songs, search]);
 
   return (
@@ -155,7 +177,7 @@ export function LibraryPanel({
               setSearch(e.target.value);
               setVisibleLimit(60);
             }}
-            placeholder="Filter by song title, author, CCLI #, key, or lyrics..."
+            placeholder="Search by hymn number (e.g. #42), title, author, key, or lyrics..."
             className="w-full rounded-xl bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 pl-10 pr-4 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-neutral-500 focus:outline-none focus:border-slate-400 dark:focus:border-neutral-500"
           />
         </div>
@@ -261,6 +283,11 @@ export function LibraryPanel({
                     title="Preview full lyrics"
                   >
                     <h3 className="text-sm font-semibold text-slate-900 dark:text-white group-hover:underline truncate">
+                      {song.songNumber ? (
+                        <span className="font-mono text-slate-500 dark:text-neutral-400 mr-1.5">
+                          #{song.songNumber}
+                        </span>
+                      ) : null}
                       {song.title}
                     </h3>
                   </button>
@@ -354,6 +381,11 @@ export function LibraryPanel({
             <div className="flex items-start justify-between gap-3 px-5 py-4 border-b border-slate-200 dark:border-neutral-800 shrink-0">
               <div className="min-w-0 space-y-1">
                 <h2 className="text-base font-semibold text-slate-900 dark:text-white leading-snug">
+                  {previewSong.songNumber ? (
+                    <span className="font-mono text-slate-500 dark:text-neutral-400 mr-1.5">
+                      #{previewSong.songNumber}
+                    </span>
+                  ) : null}
                   {previewSong.title}
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-neutral-400">

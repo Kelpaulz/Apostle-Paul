@@ -60,6 +60,7 @@ export interface SongSection {
 
 export interface Song {
   id: string;
+  songNumber?: number;
   title: string;
   author: string;
   ccli?: string;
