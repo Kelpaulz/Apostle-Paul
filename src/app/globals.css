@@ -284,3 +284,17 @@ button:active:not(:disabled),
 [role="button"]:active {
   transition: transform 100ms ease, background-color 150ms ease, box-shadow 150ms ease;
 }
+
+@keyframes preacherFloat {
+  0%,
+  100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-4px) scale(1.015);
+  }
+}
+
+.animate-preacher-float {
+  animation: preacherFloat 7s ease-in-out infinite;
+}

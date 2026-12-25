@@ -1712,20 +1712,35 @@ export function OperatorConsole() {
           </nav>
         </div>
 
-        <div className="pt-3 border-t border-slate-100 dark:border-neutral-800 px-2 flex items-center justify-between text-[11px] text-slate-400 dark:text-neutral-500">
-          <span className="inline-flex items-center gap-1.5">
-            <span
-              className={`w-1.5 h-1.5 rounded-full ${
-                panicMode === "black"
-                  ? "bg-rose-500"
-                  : panicMode !== "none"
-                    ? "bg-amber-500"
-                    : "bg-emerald-500"
-              }`}
+        <div className="space-y-2 mt-auto">
+          <div className="flex justify-center pt-2 pointer-events-none select-none overflow-hidden">
+            <img
+              src="/apostle-paul-preaching.png"
+              alt="Ancient apostle preaching"
+              className="w-32 h-32 object-contain dark:hidden animate-preacher-float"
             />
-            {panicMode === "none" ? "On Air Ready" : `Override: ${panicMode}`}
-          </span>
-          <span className="font-mono uppercase">{uiMode}</span>
+            <img
+              src="/apostle-paul-preaching-dark.png"
+              alt="Ancient apostle preaching"
+              className="w-32 h-32 object-contain hidden dark:block animate-preacher-float"
+            />
+          </div>
+
+          <div className="pt-3 border-t border-slate-100 dark:border-neutral-800 px-2 flex items-center justify-between text-[11px] text-slate-400 dark:text-neutral-500">
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                className={`w-1.5 h-1.5 rounded-full ${
+                  panicMode === "black"
+                    ? "bg-rose-500"
+                    : panicMode !== "none"
+                      ? "bg-amber-500"
+                      : "bg-emerald-500"
+                }`}
+              />
+              {panicMode === "none" ? "On Air Ready" : `Override: ${panicMode}`}
+            </span>
+            <span className="font-mono uppercase">{uiMode}</span>
+          </div>
         </div>
       </aside>
 
@@ -2447,7 +2462,7 @@ export function OperatorConsole() {
 
                 {/* RIGHT AREA: Program/Next Console + Uniform 16:9 Slide Grid */}
                 <div
-                  className={`min-w-0 min-h-0 flex flex-col gap-4 ${
+                  className={`min-w-0 min-h-0 flex flex-col gap-4 lg:h-full ${
                     mobileLiveTab === "slides" ? "flex" : "hidden lg:flex"
                   }`}
                 >
@@ -2461,7 +2476,7 @@ export function OperatorConsole() {
                         ? "min-h-0"
                         : hiddenSections["live.slidesGrid"]
                           ? "min-h-[calc(100vh-9.95rem)]"
-                          : "min-h-[calc(100vh-27.5rem)]"
+                          : "min-h-0"
                     }`}
                     headerActions={
                       <span
@@ -2480,14 +2495,14 @@ export function OperatorConsole() {
                       </span>
                     }
                   >
-                    {/* Program Output ON TOP, Active Item details & controls UNDER */}
-                    <div className="flex flex-col gap-4 items-center">
+                    {/* Program Output ON TOP, Active Item details & controls neatly organized UNDER */}
+                    <div className="flex flex-col gap-2.5 items-center">
                       <div className="w-full flex flex-col items-center gap-2">
                         <div
-                          className={`aspect-video w-full mx-auto rounded-xl overflow-hidden border border-slate-300 dark:border-neutral-700 shadow-lg bg-black transition-[max-height] duration-300 ease-in-out ${
+                          className={`aspect-video w-auto max-w-full mx-auto rounded-xl overflow-hidden border border-slate-300 dark:border-neutral-700 shadow-lg bg-black transition-[height] duration-300 ease-in-out ${
                             hiddenSections["live.slidesGrid"]
-                              ? "max-w-[780px] max-h-[440px]"
-                              : "max-w-[600px] max-h-[300px]"
+                              ? "h-[52vh]"
+                              : "h-[28vh]"
                           }`}
                         >
                           <ProjectionCanvas
@@ -2499,11 +2514,17 @@ export function OperatorConsole() {
                           />
                         </div>
 
-                        <div className="w-full max-w-[680px] rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-800 px-3 py-1.5 flex items-center justify-center gap-2 text-center">
+                        <div
+                          className={`w-full mx-auto rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-800 px-3.5 py-2 flex items-center justify-center gap-2 text-center transition-[max-width] duration-300 ease-in-out ${
+                            hiddenSections["live.slidesGrid"]
+                              ? "max-w-[960px]"
+                              : "max-w-[760px]"
+                          }`}
+                        >
                           <span className="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 dark:bg-neutral-800 dark:text-neutral-300 text-[9px] font-bold uppercase tracking-wider shrink-0">
                             Next
                           </span>
-                          <p className="text-[11px] text-slate-600 dark:text-neutral-300 truncate">
+                          <p className="text-xs text-slate-600 dark:text-neutral-300 truncate">
                             {nextLiveSlide
                               ? `${nextLiveSlide.sectionShortLabel ?? nextLiveSlide.reference ? `[${nextLiveSlide.sectionShortLabel ?? nextLiveSlide.reference}] ` : ""}${nextLiveSlide.text}`
                               : "End of current item"}
@@ -2511,12 +2532,12 @@ export function OperatorConsole() {
                         </div>
 
                         {(countdown.active || alert.active) && (
-                          <div className="flex flex-wrap justify-center gap-1.5">
+                          <div className="flex flex-wrap justify-center gap-2">
                             {countdown.active && (
                               <button
                                 type="button"
                                 onClick={() => setActiveTab("tools")}
-                                className="px-2 py-0.5 rounded-md border border-slate-200 bg-slate-100 text-slate-800 dark:bg-neutral-800 dark:text-neutral-200 dark:border-neutral-700 text-[10px] font-mono font-semibold"
+                                className="px-2.5 py-1 rounded-md border border-slate-200 bg-slate-100 text-slate-800 dark:bg-neutral-800 dark:text-neutral-200 dark:border-neutral-700 text-[11px] font-mono font-semibold"
                               >
                                 ⏱ {formatCountdown(countdown.remainingSeconds)}
                               </button>
@@ -2527,7 +2548,7 @@ export function OperatorConsole() {
                                 onClick={() =>
                                   setAlert((prev) => ({ ...prev, active: false }))
                                 }
-                                className="px-2 py-0.5 rounded-md bg-rose-600 text-white text-[10px] font-semibold"
+                                className="px-2.5 py-1 rounded-md bg-rose-600 text-white text-[11px] font-semibold"
                               >
                                 Alert On Air (Click to Hide)
                               </button>
@@ -2536,9 +2557,15 @@ export function OperatorConsole() {
                         )}
                       </div>
 
-                      <div className="w-full pt-3 border-t border-slate-100 dark:border-neutral-800 flex flex-col items-center text-center gap-3">
-                        <div className="space-y-2">
-                          <div className="flex flex-wrap items-center gap-2">
+                      <div
+                        className={`w-full mx-auto pt-2.5 border-t border-slate-100 dark:border-neutral-800 flex flex-col items-center text-center gap-2 transition-[max-width] duration-300 ease-in-out ${
+                          hiddenSections["live.slidesGrid"]
+                            ? "max-w-[960px]"
+                            : "max-w-[760px]"
+                        }`}
+                      >
+                        <div className="w-full space-y-1">
+                          <div className="flex flex-wrap items-center justify-center gap-2">
                             {previewLeafCtx?.parentFolderName && (
                               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-slate-200 bg-slate-100 text-slate-700 dark:bg-neutral-800 dark:text-neutral-300 dark:border-neutral-700 text-[11px] font-medium">
                                 <Folder className="w-3 h-3 text-current" />
@@ -2582,8 +2609,8 @@ export function OperatorConsole() {
                           )}
                         </div>
 
-                        {/* Focused Live Performance Toolbar + Collapsible Properties Popover */}
-                        <div className="flex flex-wrap items-center gap-2">
+                        {/* Focused Live Performance Toolbar */}
+                        <div className="w-full flex flex-wrap items-center justify-center gap-2">
                           {activeSongObj && (
                             <>
                               <div className="inline-flex items-center rounded-lg border border-slate-200 dark:border-neutral-700 bg-slate-50 dark:bg-neutral-950 p-0.5">
@@ -2591,7 +2618,7 @@ export function OperatorConsole() {
                                   type="button"
                                   onClick={() => handleTransposeActiveSong(-1)}
                                   title="Transpose song key down 1 semitone"
-                                  className="px-2 py-1 rounded text-xs font-bold text-slate-700 dark:text-neutral-200 hover:bg-slate-200 dark:hover:bg-neutral-800"
+                                  className="px-2.5 py-1 rounded text-xs font-semibold text-slate-700 dark:text-neutral-200 hover:bg-slate-200 dark:hover:bg-neutral-800"
                                 >
                                   −1 Key
                                 </button>
@@ -2599,7 +2626,7 @@ export function OperatorConsole() {
                                   type="button"
                                   onClick={() => handleTransposeActiveSong(1)}
                                   title="Transpose song key up 1 semitone"
-                                  className="px-2 py-1 rounded text-xs font-bold text-slate-700 dark:text-neutral-200 hover:bg-slate-200 dark:hover:bg-neutral-800"
+                                  className="px-2.5 py-1 rounded text-xs font-semibold text-slate-700 dark:text-neutral-200 hover:bg-slate-200 dark:hover:bg-neutral-800"
                                 >
                                   +1 Key
                                 </button>
@@ -2607,9 +2634,9 @@ export function OperatorConsole() {
                               <button
                                 type="button"
                                 onClick={() => setEditingSong(activeSongObj)}
-                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-xs font-medium text-slate-800 dark:text-neutral-100 border border-slate-200 dark:border-neutral-700"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-xs font-medium text-slate-800 dark:text-neutral-100 border border-slate-200 dark:border-neutral-700"
                               >
-                                <Edit3 className="w-3.5 h-3.5" />
+                                <Edit3 className="w-3.5 h-3.5 text-current" />
                                 Edit Song
                               </button>
                             </>
@@ -2625,17 +2652,17 @@ export function OperatorConsole() {
                                     deck: previewServiceItem.deck,
                                   })
                                 }
-                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-xs font-medium text-slate-800 dark:text-neutral-100 border border-slate-200 dark:border-neutral-700"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-xs font-medium text-slate-800 dark:text-neutral-100 border border-slate-200 dark:border-neutral-700"
                               >
-                                <Edit3 className="w-3.5 h-3.5" />
+                                <Edit3 className="w-3.5 h-3.5 text-current" />
                                 Edit Slides
                               </button>
                               {previewSlides.length > 1 && (
-                                <div className="inline-flex flex-wrap items-center gap-1.5">
+                                <div className="inline-flex flex-wrap items-center justify-center gap-2">
                                   <button
                                     type="button"
                                     onClick={() => setAutoLoopActive((v) => !v)}
-                                    className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition ${
+                                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${
                                       autoLoopActive
                                         ? "bg-blue-600 text-white border-slate-400 dark:border-neutral-400"
                                         : "bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200 dark:bg-neutral-800 dark:text-neutral-200 dark:border-neutral-700"
@@ -2656,14 +2683,14 @@ export function OperatorConsole() {
                                       )
                                     }
                                     aria-label="Auto-advance interval"
-                                    className="rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-2 py-1.5 text-xs text-slate-800 dark:text-neutral-200"
+                                    className="rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-2.5 py-1.5 text-xs text-slate-800 dark:text-neutral-200"
                                   >
                                     <option value={5}>5s</option>
                                     <option value={8}>8s</option>
                                     <option value={12}>12s</option>
                                     <option value={15}>15s</option>
                                   </select>
-                                  <label className="inline-flex items-center gap-1 text-xs text-slate-600 dark:text-neutral-300 cursor-pointer px-1">
+                                  <label className="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-neutral-300 cursor-pointer px-1">
                                     <input
                                       type="checkbox"
                                       checked={autoAdvanceLoop}
@@ -2681,8 +2708,8 @@ export function OperatorConsole() {
                         </div>
 
                         {uniqueSongSectionJumps.length > 0 && (
-                          <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100 dark:border-neutral-800">
-                            <span className="text-[11px] text-slate-500 dark:text-neutral-400 mr-1">
+                          <div className="w-full flex flex-wrap items-center justify-center gap-1.5 pt-2 border-t border-slate-100 dark:border-neutral-800">
+                            <span className="text-[11px] font-medium text-slate-500 dark:text-neutral-400 mr-1">
                               Jump:
                             </span>
                             {uniqueSongSectionJumps.map((jump) => {
@@ -2694,10 +2721,10 @@ export function OperatorConsole() {
                                   key={jump.sectionId}
                                   type="button"
                                   onClick={() => selectSlideAt(jump.slideIndex)}
-                                  className={`px-2.5 py-1 rounded-lg text-xs font-bold border transition ${
+                                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${
                                     activeJump
-                                      ? "bg-blue-600 text-white border-slate-400 dark:border-neutral-400 dark:bg-white dark:text-neutral-950 dark:border-white shadow-sm"
-                                      : "bg-slate-50 text-slate-700 border-slate-200 hover:border-blue-300 dark:bg-neutral-950 dark:text-neutral-200 dark:border-neutral-700 dark:hover:border-neutral-500"
+                                      ? "bg-slate-900 text-white border-slate-900 dark:bg-white dark:text-neutral-950 dark:border-white shadow-xs"
+                                      : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100 dark:bg-neutral-950 dark:text-neutral-200 dark:border-neutral-700 dark:hover:bg-neutral-800"
                                   }`}
                                 >
                                   {jump.shortLabel}
@@ -2708,7 +2735,7 @@ export function OperatorConsole() {
                         )}
 
                         {activeBiblePassage && (
-                          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-neutral-800">
+                          <div className="w-full flex flex-wrap items-center justify-center gap-3 pt-3 border-t border-slate-100 dark:border-neutral-800">
                             <div className="inline-flex flex-wrap rounded-xl bg-slate-100 dark:bg-neutral-950 p-1 border border-slate-200/80 dark:border-neutral-800">
                               {getAllBibleVersions().map((ver) => (
                                 <button

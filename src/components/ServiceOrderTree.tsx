@@ -29,9 +29,9 @@ import type {
 const NEUTRAL_FOLDER_STYLE = {
   icon: "text-current",
   badge:
-    "bg-slate-100 text-slate-600 border-slate-200 dark:bg-neutral-800 dark:text-neutral-300 dark:border-neutral-700",
+    "bg-slate-200/80 text-slate-700 border-slate-300 dark:bg-neutral-800 dark:text-neutral-200 dark:border-neutral-700",
   borderActive:
-    "bg-slate-100/90 border-slate-300 ring-2 ring-slate-400/20 dark:bg-neutral-800 dark:border-neutral-600 dark:ring-white/15",
+    "bg-slate-200/90 border-slate-400 shadow-xs ring-2 ring-slate-900/10 dark:bg-neutral-800 dark:border-neutral-400 dark:ring-white/15",
 };
 
 const FOLDER_COLOR_STYLES: Record<
@@ -347,15 +347,21 @@ export function ServiceOrderTree({
           tabIndex={0}
           className={`group rounded-xl border px-2.5 py-2 cursor-pointer transition-all duration-150 active:scale-[0.99] focus:outline-none ${
             isLive
-              ? "bg-slate-100 border-slate-300 ring-2 ring-slate-400/25 dark:bg-neutral-800 dark:border-neutral-500 dark:ring-white/20 shadow-sm"
+              ? "bg-slate-900 border-slate-900 text-white shadow-sm ring-2 ring-slate-900/15 dark:bg-white dark:border-white dark:text-neutral-950 dark:ring-white/20"
               : isSelected
-                ? "bg-slate-100/70 border-slate-300 ring-2 ring-slate-400/15 dark:bg-neutral-800/75 dark:border-neutral-600 dark:ring-white/10"
+                ? "bg-slate-200/90 border-slate-400 shadow-xs ring-2 ring-slate-900/10 dark:bg-neutral-800 dark:border-neutral-400 dark:ring-white/15"
                 : "bg-white border-slate-200/80 hover:bg-slate-50 hover:border-slate-300 dark:bg-neutral-950 dark:border-neutral-800 dark:hover:bg-neutral-900 dark:hover:border-neutral-700"
           }`}
         >
           <div className="flex items-start justify-between gap-1.5">
             <div className="flex items-start gap-2 min-w-0">
-              <div className="mt-0.5 p-1 rounded-md shrink-0 text-slate-500 dark:text-neutral-400">
+              <div
+                className={`mt-0.5 p-1 rounded-md shrink-0 ${
+                  isLive
+                    ? "text-white/90 dark:text-neutral-800"
+                    : "text-slate-500 dark:text-neutral-400"
+                }`}
+              >
                 {node.type === "song" ? (
                   <Music className="w-3.5 h-3.5 text-current" />
                 ) : node.type === "bible" ? (
@@ -366,7 +372,15 @@ export function ServiceOrderTree({
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-xs font-medium text-slate-900 dark:text-white truncate">
+                  <span
+                    className={`text-xs truncate ${
+                      isLive
+                        ? "font-semibold text-white dark:text-neutral-950"
+                        : isSelected
+                          ? "font-semibold text-slate-900 dark:text-white"
+                          : "font-medium text-slate-900 dark:text-white"
+                    }`}
+                  >
                     {title}
                   </span>
                   {isLive && (
@@ -375,7 +389,13 @@ export function ServiceOrderTree({
                     </span>
                   )}
                 </div>
-                <div className="text-[10px] text-slate-500 dark:text-neutral-400 mt-0.5 flex items-center gap-1.5">
+                <div
+                  className={`text-[10px] mt-0.5 flex items-center gap-1.5 ${
+                    isLive
+                      ? "text-slate-300 dark:text-neutral-600"
+                      : "text-slate-500 dark:text-neutral-400"
+                  }`}
+                >
                   <span>
                     {slideCount} slide{slideCount === 1 ? "" : "s"}
                   </span>
@@ -383,7 +403,13 @@ export function ServiceOrderTree({
                     (() => {
                       const s = songs.find((x) => x.id === node.songId);
                       return s?.key ? (
-                        <span className="px-1 rounded border border-slate-200 dark:border-neutral-700 text-slate-600 dark:text-neutral-300 font-mono">
+                        <span
+                          className={`px-1 rounded border font-mono ${
+                            isLive
+                              ? "border-white/25 text-white/90 dark:border-neutral-400 dark:text-neutral-800"
+                              : "border-slate-200 dark:border-neutral-700 text-slate-600 dark:text-neutral-300"
+                          }`}
+                        >
                           {s.key}
                         </span>
                       ) : null;
@@ -391,7 +417,11 @@ export function ServiceOrderTree({
                   {node.themeOverrideId && (
                     <span
                       title="Custom item theme"
-                      className="inline-flex items-center text-violet-600 dark:text-violet-300"
+                      className={`inline-flex items-center ${
+                        isLive
+                          ? "text-white/80 dark:text-neutral-700"
+                          : "text-slate-500 dark:text-neutral-400"
+                      }`}
                     >
                       <Palette className="w-2.5 h-2.5" />
                     </span>
