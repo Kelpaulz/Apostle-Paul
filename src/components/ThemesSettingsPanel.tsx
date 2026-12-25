@@ -132,7 +132,7 @@ export function ThemesSettingsPanel({
         }}
         className={`group text-left rounded-xl p-3 border cursor-pointer transition ${
           active
-            ? "border-2 border-blue-600 ring-2 ring-blue-500/20 bg-blue-50/40 dark:border-white dark:ring-white/15 dark:bg-neutral-800"
+            ? "border-2 border-slate-400 dark:border-neutral-400 ring-2 ring-slate-400/25 dark:ring-white/15 bg-blue-50/40 dark:border-white dark:ring-white/15 dark:bg-neutral-800"
             : "border-slate-200 hover:border-slate-300 bg-slate-50/70 dark:border-neutral-800 dark:hover:border-neutral-600 dark:bg-neutral-950"
         }`}
       >
@@ -307,7 +307,7 @@ export function ThemesSettingsPanel({
                   onUpdateDisplay({ customBackgroundUrl: e.target.value })
                 }
                 placeholder="https://... or upload local image"
-                className="flex-1 min-w-0 rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                className="flex-1 min-w-0 rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-400 dark:focus:border-neutral-500"
               />
               <button
                 type="button"
@@ -573,7 +573,7 @@ export function ThemesSettingsPanel({
               onChange={(e) =>
                 onUpdateDisplay({ churchName: e.target.value })
               }
-              className="w-full rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+              className="w-full rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-400 dark:focus:border-neutral-500"
             />
           </div>
           <div>
@@ -586,7 +586,7 @@ export function ThemesSettingsPanel({
               onChange={(e) =>
                 onUpdateDisplay({ churchSubtitle: e.target.value })
               }
-              className="w-full rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+              className="w-full rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-400 dark:focus:border-neutral-500"
             />
           </div>
           <div className="md:col-span-2 flex flex-wrap items-center justify-between gap-3 pt-1">

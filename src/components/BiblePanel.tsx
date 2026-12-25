@@ -537,7 +537,7 @@ export function BiblePanel({
                     handleUpdateApiKey({ esvApiKey: e.target.value })
                   }
                   placeholder="Paste Crossway ESV Token..."
-                  className="w-full rounded-lg bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-700 px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                  className="w-full rounded-lg bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-700 px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-400 dark:focus:border-neutral-500"
                 />
               </div>
 
@@ -561,7 +561,7 @@ export function BiblePanel({
                       handleUpdateApiKey({ apiBibleKey: e.target.value })
                     }
                     placeholder="Paste API.Bible key..."
-                    className="flex-1 min-w-0 rounded-lg bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-700 px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                    className="flex-1 min-w-0 rounded-lg bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-700 px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-400 dark:focus:border-neutral-500"
                   />
                   <input
                     type="text"
@@ -570,7 +570,7 @@ export function BiblePanel({
                       handleUpdateApiKey({ ampBibleId: e.target.value })
                     }
                     placeholder="AMP Bible ID"
-                    className="w-32 rounded-lg bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-700 px-2.5 py-1.5 text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                    className="w-32 rounded-lg bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-700 px-2.5 py-1.5 text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:border-slate-400 dark:focus:border-neutral-500"
                   />
                   <button
                     type="button"
@@ -606,7 +606,7 @@ export function BiblePanel({
                 }
               }}
               placeholder='Search reference (e.g. "John 3:16-18", "Jean 3:16", "Ps 23") or keyword...'
-              className="w-full rounded-xl bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 pl-10 pr-4 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-neutral-500 focus:outline-none focus:border-blue-500"
+              className="w-full rounded-xl bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 pl-10 pr-4 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-neutral-500 focus:outline-none focus:border-slate-400 dark:focus:border-neutral-500"
             />
           </div>
 
@@ -615,7 +615,7 @@ export function BiblePanel({
               value={selectedBook}
               onChange={(e) => applyBookChapterSelect(e.target.value)}
               aria-label="Browse Book"
-              className="rounded-xl bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-2.5 py-2 text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+              className="rounded-xl bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-2.5 py-2 text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:border-slate-400 dark:focus:border-neutral-500"
             >
               {availableBooks.map((b) => (
                 <option key={b} value={b}>
@@ -629,7 +629,7 @@ export function BiblePanel({
                 applyBookChapterSelect(selectedBook, Number(e.target.value))
               }
               aria-label="Browse Chapter"
-              className="rounded-xl bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-2.5 py-2 text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+              className="rounded-xl bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-2.5 py-2 text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:border-slate-400 dark:focus:border-neutral-500"
             >
               {chaptersForSelected.map((c) => (
                 <option key={c} value={c}>
@@ -647,7 +647,7 @@ export function BiblePanel({
                 )
               }
               aria-label="Browse Starting Verse"
-              className="rounded-xl bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-2.5 py-2 text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+              className="rounded-xl bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-2.5 py-2 text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:border-slate-400 dark:focus:border-neutral-500"
             >
               <option value="">First Verses</option>
               {verseNums.map((v) => (
@@ -709,7 +709,7 @@ export function BiblePanel({
               <select
                 value={parallelVersionId ?? ""}
                 onChange={(e) => setParallelVersionId(e.target.value || null)}
-                className="w-full rounded-xl bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-3 py-2 text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                className="w-full rounded-xl bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-3 py-2 text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:border-slate-400 dark:focus:border-neutral-500"
               >
                 <option value="">Single Version</option>
                 {allVersions

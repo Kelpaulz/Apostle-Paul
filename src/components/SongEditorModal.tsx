@@ -280,7 +280,7 @@ export function SongEditorModal({ song, onSave, onClose }: SongEditorModalProps)
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g. Praise to the Lord, the Almighty"
-                className="w-full rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                className="w-full rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-slate-400 dark:focus:border-neutral-500"
               />
             </div>
             <div className="md:col-span-3">
@@ -292,7 +292,7 @@ export function SongEditorModal({ song, onSave, onClose }: SongEditorModalProps)
                 value={author}
                 onChange={(e) => setAuthor(e.target.value)}
                 placeholder="e.g. Joachim Neander"
-                className="w-full rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                className="w-full rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-slate-400 dark:focus:border-neutral-500"
               />
             </div>
             <div className="md:col-span-1">
@@ -313,7 +313,7 @@ export function SongEditorModal({ song, onSave, onClose }: SongEditorModalProps)
                   value={keySignature}
                   onChange={(e) => setKeySignature(e.target.value)}
                   placeholder="G"
-                  className="w-full min-w-0 rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-2 py-2 text-center text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                  className="w-full min-w-0 rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-2 py-2 text-center text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:border-slate-400 dark:focus:border-neutral-500"
                 />
                 <button
                   type="button"
@@ -334,7 +334,7 @@ export function SongEditorModal({ song, onSave, onClose }: SongEditorModalProps)
                 value={tempo}
                 onChange={(e) => setTempo(e.target.value)}
                 placeholder="80"
-                className="w-full rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                className="w-full rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-slate-400 dark:focus:border-neutral-500"
               />
             </div>
             <div className="md:col-span-2">
@@ -346,7 +346,7 @@ export function SongEditorModal({ song, onSave, onClose }: SongEditorModalProps)
                 value={ccli}
                 onChange={(e) => setCcli(e.target.value)}
                 placeholder="Optional CCLI #"
-                className="w-full rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                className="w-full rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-slate-400 dark:focus:border-neutral-500"
               />
             </div>
             <div className="md:col-span-2">
@@ -358,7 +358,7 @@ export function SongEditorModal({ song, onSave, onClose }: SongEditorModalProps)
                 value={copyright}
                 onChange={(e) => setCopyright(e.target.value)}
                 placeholder="Public Domain"
-                className="w-full rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                className="w-full rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-slate-400 dark:focus:border-neutral-500"
               />
             </div>
           </div>
@@ -408,7 +408,7 @@ export function SongEditorModal({ song, onSave, onClose }: SongEditorModalProps)
                   value={pasteText}
                   onChange={(e) => setPasteText(e.target.value)}
                   placeholder={`[Verse 1]\n[G]Praise to the Lord, the [D]Almighty\n\n[Chorus]\nLet everything that has breath praise the Lord`}
-                  className="w-full rounded-lg bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-700 p-3 text-sm font-mono text-slate-900 dark:text-neutral-100 focus:outline-none focus:border-blue-500"
+                  className="w-full rounded-lg bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-700 p-3 text-sm font-mono text-slate-900 dark:text-neutral-100 focus:outline-none focus:border-slate-400 dark:focus:border-neutral-500"
                 />
                 <div className="flex justify-end gap-2">
                   <button
@@ -554,7 +554,7 @@ export function SongEditorModal({ song, onSave, onClose }: SongEditorModalProps)
                           handleUpdateSection(sec.id, { label: e.target.value })
                         }
                         aria-label="Section label"
-                        className="rounded-md bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-700 px-2.5 py-1 text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                        className="rounded-md bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-700 px-2.5 py-1 text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:border-slate-400 dark:focus:border-neutral-500"
                       />
                     </div>
                     <button
@@ -574,7 +574,7 @@ export function SongEditorModal({ song, onSave, onClose }: SongEditorModalProps)
                       handleUpdateSection(sec.id, { lyrics: e.target.value })
                     }
                     placeholder="Enter lyrics... (put --- on its own line to split into two slides)"
-                    className="w-full rounded-lg bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 p-3 text-sm text-slate-900 dark:text-neutral-100 leading-relaxed focus:outline-none focus:border-blue-500"
+                    className="w-full rounded-lg bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 p-3 text-sm text-slate-900 dark:text-neutral-100 leading-relaxed focus:outline-none focus:border-slate-400 dark:focus:border-neutral-500"
                   />
                 </div>
               ))}
@@ -590,7 +590,7 @@ export function SongEditorModal({ song, onSave, onClose }: SongEditorModalProps)
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="e.g. Acoustic intro 4 bars; repeat Chorus softly at end"
-              className="w-full rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+              className="w-full rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-slate-400 dark:focus:border-neutral-500"
             />
           </div>
         </form>

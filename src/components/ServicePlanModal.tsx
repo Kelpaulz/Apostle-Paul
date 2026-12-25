@@ -91,14 +91,14 @@ export function ServicePlanModal({
                 value={newTitle}
                 onChange={(e) => setNewTitle(e.target.value)}
                 placeholder="e.g. Sunday Evening Service"
-                className="sm:col-span-2 rounded-lg bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-700 px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                className="sm:col-span-2 rounded-lg bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-700 px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-400 dark:focus:border-neutral-500"
               />
               <input
                 type="text"
                 value={newDateLabel}
                 onChange={(e) => setNewDateLabel(e.target.value)}
                 placeholder="Date / Time label"
-                className="rounded-lg bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-700 px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                className="rounded-lg bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-700 px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-400 dark:focus:border-neutral-500"
               />
             </div>
             <button
@@ -124,7 +124,7 @@ export function ServicePlanModal({
                     key={svc.id}
                     className={`rounded-xl border p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${
                       isActive
-                        ? "border-blue-500 bg-blue-50/40 dark:border-white dark:bg-neutral-800"
+                        ? "border-slate-400 dark:border-neutral-400 bg-blue-50/40 dark:border-white dark:bg-neutral-800"
                         : "border-slate-200 dark:border-neutral-800 bg-slate-50/60 dark:bg-neutral-950"
                     }`}
                   >

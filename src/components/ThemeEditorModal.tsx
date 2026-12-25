@@ -286,7 +286,7 @@ export function ThemeEditorModal({
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g. Easter Sunrise Live"
-                  className="w-full rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                  className="w-full rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-slate-400 dark:focus:border-neutral-500"
                 />
               </div>
               <div>
@@ -298,7 +298,7 @@ export function ThemeEditorModal({
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Optional note"
-                  className="w-full rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                  className="w-full rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-slate-400 dark:focus:border-neutral-500"
                 />
               </div>
             </div>
@@ -349,7 +349,7 @@ export function ThemeEditorModal({
                       onClick={() => setLiveEffect(eff.id)}
                       className={`text-left p-2.5 rounded-xl border transition ${
                         liveEffect === eff.id
-                          ? "border-blue-500 bg-blue-50/70 text-blue-900 dark:border-white dark:bg-neutral-800 dark:text-white"
+                          ? "border-slate-400 dark:border-neutral-400 bg-blue-50/70 text-blue-900 dark:border-white dark:bg-neutral-800 dark:text-white"
                           : "border-slate-200 bg-slate-50 text-slate-700 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-300"
                       }`}
                     >
@@ -408,7 +408,7 @@ export function ThemeEditorModal({
                           ? "https://.../motion-loop.mp4 or upload local file"
                           : "https://.../sanctuary-photo.jpg or upload local file"
                       }
-                      className="flex-1 min-w-0 rounded-lg bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-700 px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                      className="flex-1 min-w-0 rounded-lg bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-700 px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-400 dark:focus:border-neutral-500"
                     />
                     <button
                       type="button"

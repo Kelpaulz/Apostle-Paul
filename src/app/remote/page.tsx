@@ -136,7 +136,7 @@ export default function MobileRemotePage() {
             onClick={() => issuePanic("logo")}
             className={`py-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition ${
               panicMode === "logo"
-                ? "bg-blue-600 border-blue-500 text-white"
+                ? "bg-blue-600 border-slate-400 dark:border-neutral-400 text-white"
                 : "bg-neutral-900 border-neutral-800 text-neutral-200 hover:bg-neutral-800"
             }`}
           >

@@ -349,7 +349,7 @@ export function CustomSlideEditorModal({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g. Sunday Announcements or Sermon Outline"
-                className="w-full rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                className="w-full rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-slate-400 dark:focus:border-neutral-500"
               />
             </div>
             <div>
@@ -359,7 +359,7 @@ export function CustomSlideEditorModal({
               <select
                 value={kind}
                 onChange={(e) => setKind(e.target.value as CustomSlideDeck["kind"])}
-                className="w-full rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                className="w-full rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-slate-400 dark:focus:border-neutral-500"
               >
                 <option value="sermon">Sermon Notes</option>
                 <option value="announcement">Announcement Loop</option>
@@ -376,7 +376,7 @@ export function CustomSlideEditorModal({
                 value={autoAdvanceSeconds}
                 onChange={(e) => setAutoAdvanceSeconds(e.target.value)}
                 placeholder="Off"
-                className="w-full rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                className="w-full rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-slate-400 dark:focus:border-neutral-500"
               />
             </div>
           </div>
@@ -469,7 +469,7 @@ export function CustomSlideEditorModal({
                     handleUpdateSlide(slide.id, { heading: e.target.value })
                   }
                   placeholder="Optional Slide Heading"
-                  className="w-full rounded-lg bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 px-3 py-1.5 text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                  className="w-full rounded-lg bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 px-3 py-1.5 text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:border-slate-400 dark:focus:border-neutral-500"
                 />
                 <textarea
                   rows={3}
@@ -478,7 +478,7 @@ export function CustomSlideEditorModal({
                     handleUpdateSlide(slide.id, { body: e.target.value })
                   }
                   placeholder="Main slide text or sermon bullet points..."
-                  className="w-full rounded-lg bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 p-3 text-sm text-slate-900 dark:text-neutral-100 focus:outline-none focus:border-blue-500"
+                  className="w-full rounded-lg bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 p-3 text-sm text-slate-900 dark:text-neutral-100 focus:outline-none focus:border-slate-400 dark:focus:border-neutral-500"
                 />
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                   <input
@@ -488,7 +488,7 @@ export function CustomSlideEditorModal({
                       handleUpdateSlide(slide.id, { notes: e.target.value })
                     }
                     placeholder="Operator / Speaker cue note"
-                    className="w-full rounded-lg bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 px-3 py-1.5 text-xs text-slate-800 dark:text-neutral-200 focus:outline-none focus:border-blue-500"
+                    className="w-full rounded-lg bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 px-3 py-1.5 text-xs text-slate-800 dark:text-neutral-200 focus:outline-none focus:border-slate-400 dark:focus:border-neutral-500"
                   />
                   <div className="flex items-center gap-1.5">
                     <input
@@ -498,7 +498,7 @@ export function CustomSlideEditorModal({
                         handleUpdateSlide(slide.id, { imageUrl: e.target.value })
                       }
                       placeholder="Optional backdrop image URL or uploaded file"
-                      className="flex-1 min-w-0 rounded-lg bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 px-3 py-1.5 text-xs text-slate-800 dark:text-neutral-200 focus:outline-none focus:border-blue-500"
+                      className="flex-1 min-w-0 rounded-lg bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 px-3 py-1.5 text-xs text-slate-800 dark:text-neutral-200 focus:outline-none focus:border-slate-400 dark:focus:border-neutral-500"
                     />
                     <label className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 border border-slate-200 dark:border-neutral-700 text-xs font-medium text-slate-700 dark:text-neutral-200 cursor-pointer shrink-0">
                       <ImageIcon className="w-3.5 h-3.5 text-current" />

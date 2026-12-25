@@ -156,7 +156,7 @@ export function FolderEditorModal({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Song Service"
-              className="w-full rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+              className="w-full rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-slate-400 dark:focus:border-neutral-500"
             />
             {!folder && (
               <div className="flex flex-wrap gap-1.5 mt-2">
@@ -205,7 +205,7 @@ export function FolderEditorModal({
             <select
               value={themeOverrideId}
               onChange={(e) => setThemeOverrideId(e.target.value)}
-              className="w-full rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+              className="w-full rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-400 dark:focus:border-neutral-500"
             >
               <option value="">Use Global Sanctuary Theme</option>
               {customThemes.length > 0 && (
@@ -244,7 +244,7 @@ export function FolderEditorModal({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="e.g. Worship team flows through all 3 songs"
-              className="w-full rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+              className="w-full rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-400 dark:focus:border-neutral-500"
             />
           </div>
 

@@ -26,52 +26,24 @@ import type {
   Song,
 } from "@/types/presenter";
 
+const NEUTRAL_FOLDER_STYLE = {
+  icon: "text-current",
+  badge:
+    "bg-slate-100 text-slate-600 border-slate-200 dark:bg-neutral-800 dark:text-neutral-300 dark:border-neutral-700",
+  borderActive:
+    "bg-slate-100/90 border-slate-300 ring-2 ring-slate-400/20 dark:bg-neutral-800 dark:border-neutral-600 dark:ring-white/15",
+};
+
 const FOLDER_COLOR_STYLES: Record<
   FolderColor,
   { icon: string; badge: string; borderActive: string }
 > = {
-  amber: {
-    icon: "text-current",
-    badge:
-      "bg-slate-100 text-slate-600 border-slate-200 dark:bg-neutral-800 dark:text-neutral-300 dark:border-neutral-700",
-    borderActive:
-      "border-blue-500 bg-blue-50/40 dark:border-neutral-400 dark:bg-neutral-800",
-  },
-  sky: {
-    icon: "text-current",
-    badge:
-      "bg-slate-100 text-slate-600 border-slate-200 dark:bg-neutral-800 dark:text-neutral-300 dark:border-neutral-700",
-    borderActive:
-      "border-blue-500 bg-blue-50/40 dark:border-neutral-400 dark:bg-neutral-800",
-  },
-  emerald: {
-    icon: "text-current",
-    badge:
-      "bg-slate-100 text-slate-600 border-slate-200 dark:bg-neutral-800 dark:text-neutral-300 dark:border-neutral-700",
-    borderActive:
-      "border-blue-500 bg-blue-50/40 dark:border-neutral-400 dark:bg-neutral-800",
-  },
-  rose: {
-    icon: "text-current",
-    badge:
-      "bg-slate-100 text-slate-600 border-slate-200 dark:bg-neutral-800 dark:text-neutral-300 dark:border-neutral-700",
-    borderActive:
-      "border-blue-500 bg-blue-50/40 dark:border-neutral-400 dark:bg-neutral-800",
-  },
-  violet: {
-    icon: "text-current",
-    badge:
-      "bg-slate-100 text-slate-600 border-slate-200 dark:bg-neutral-800 dark:text-neutral-300 dark:border-neutral-700",
-    borderActive:
-      "border-blue-500 bg-blue-50/40 dark:border-neutral-400 dark:bg-neutral-800",
-  },
-  slate: {
-    icon: "text-current",
-    badge:
-      "bg-slate-100 text-slate-600 border-slate-200 dark:bg-neutral-800 dark:text-neutral-300 dark:border-neutral-700",
-    borderActive:
-      "border-blue-500 bg-blue-50/40 dark:border-neutral-400 dark:bg-neutral-800",
-  },
+  amber: NEUTRAL_FOLDER_STYLE,
+  sky: NEUTRAL_FOLDER_STYLE,
+  emerald: NEUTRAL_FOLDER_STYLE,
+  rose: NEUTRAL_FOLDER_STYLE,
+  violet: NEUTRAL_FOLDER_STYLE,
+  slate: NEUTRAL_FOLDER_STYLE,
 };
 
 interface ServiceOrderTreeProps {
@@ -146,10 +118,12 @@ export function ServiceOrderTree({
                 }
               }}
               onClick={() => onSelectTargetFolder(node.id)}
-              className={`group rounded-xl border px-2.5 py-2 cursor-pointer transition ${
+              role="button"
+              tabIndex={0}
+              className={`group rounded-xl border px-2.5 py-2 cursor-pointer transition-all duration-150 active:scale-[0.99] focus:outline-none ${
                 isTarget
                   ? colors.borderActive
-                  : "bg-slate-50/70 border-slate-200 hover:border-slate-300 dark:bg-neutral-900 dark:border-neutral-800 dark:hover:border-neutral-700"
+                  : "bg-slate-50/70 border-slate-200 hover:bg-slate-100/80 hover:border-slate-300 dark:bg-neutral-900 dark:border-neutral-800 dark:hover:bg-neutral-800/70 dark:hover:border-neutral-700"
               }`}
             >
               <div className="flex items-center justify-between gap-1.5">
@@ -310,7 +284,7 @@ export function ServiceOrderTree({
                     <button
                       type="button"
                       onClick={() => onQuickAddInFolder(node.id, "song")}
-                      className="text-[10px] font-semibold text-blue-600 dark:text-blue-400 hover:underline"
+                      className="text-[10px] font-semibold text-slate-700 dark:text-neutral-200 hover:underline"
                     >
                       + Add item
                     </button>
@@ -347,12 +321,14 @@ export function ServiceOrderTree({
             }
           }}
           onClick={() => onSelectLeaf(node, parentFolderId)}
-          className={`group rounded-xl border px-2.5 py-2 cursor-pointer transition ${
+          role="button"
+          tabIndex={0}
+          className={`group rounded-xl border px-2.5 py-2 cursor-pointer transition-all duration-150 active:scale-[0.99] focus:outline-none ${
             isLive
-              ? "bg-blue-50/90 border-2 border-blue-600 dark:bg-neutral-800 dark:border-2 dark:border-white"
+              ? "bg-slate-100 border-slate-300 ring-2 ring-slate-400/25 dark:bg-neutral-800 dark:border-neutral-500 dark:ring-white/20 shadow-sm"
               : isSelected
-                ? "bg-sky-50/80 border-2 border-sky-400 dark:bg-neutral-800/80 dark:border-2 dark:border-neutral-400"
-                : "bg-white border-slate-200/80 hover:border-slate-300 dark:bg-neutral-950 dark:border-neutral-800 dark:hover:border-neutral-700"
+                ? "bg-slate-100/70 border-slate-300 ring-2 ring-slate-400/15 dark:bg-neutral-800/75 dark:border-neutral-600 dark:ring-white/10"
+                : "bg-white border-slate-200/80 hover:bg-slate-50 hover:border-slate-300 dark:bg-neutral-950 dark:border-neutral-800 dark:hover:bg-neutral-900 dark:hover:border-neutral-700"
           }`}
         >
           <div className="flex items-start justify-between gap-1.5">

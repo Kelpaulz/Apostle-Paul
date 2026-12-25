@@ -2019,7 +2019,7 @@ export function OperatorConsole() {
                       value={alertDraft}
                       onChange={(e) => setAlertDraft(e.target.value)}
                       placeholder="e.g. Parent #104 needed in Nursery"
-                      className="w-full rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-2.5 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                      className="w-full rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-2.5 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-400 dark:focus:border-neutral-500"
                     />
                     <div className="flex items-center justify-between gap-2 text-[11px]">
                       <span className="text-slate-500 dark:text-neutral-400">
@@ -2186,7 +2186,7 @@ export function OperatorConsole() {
               onClick={() => togglePanic("clear")}
               className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition ${
                 panicMode === "clear"
-                  ? "bg-blue-600 text-white border-blue-600"
+                  ? "bg-blue-600 text-white border-slate-400 dark:border-neutral-400"
                   : "bg-slate-50 text-slate-700 border-slate-200 dark:bg-neutral-950 dark:text-neutral-200 dark:border-neutral-700"
               }`}
             >
@@ -2600,7 +2600,7 @@ export function OperatorConsole() {
                                     onClick={() => setAutoLoopActive((v) => !v)}
                                     className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition ${
                                       autoLoopActive
-                                        ? "bg-blue-600 text-white border-blue-600"
+                                        ? "bg-blue-600 text-white border-slate-400 dark:border-neutral-400"
                                         : "bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200 dark:bg-neutral-800 dark:text-neutral-200 dark:border-neutral-700"
                                     }`}
                                   >
@@ -2659,7 +2659,7 @@ export function OperatorConsole() {
                                   onClick={() => selectSlideAt(jump.slideIndex)}
                                   className={`px-2.5 py-1 rounded-lg text-xs font-bold border transition ${
                                     activeJump
-                                      ? "bg-blue-600 text-white border-blue-600 dark:bg-white dark:text-neutral-950 dark:border-white shadow-sm"
+                                      ? "bg-blue-600 text-white border-slate-400 dark:border-neutral-400 dark:bg-white dark:text-neutral-950 dark:border-white shadow-sm"
                                       : "bg-slate-50 text-slate-700 border-slate-200 hover:border-blue-300 dark:bg-neutral-950 dark:text-neutral-200 dark:border-neutral-700 dark:hover:border-neutral-500"
                                   }`}
                                 >
@@ -2818,7 +2818,7 @@ export function OperatorConsole() {
                             onClick={() => selectSlideAt(jump.slideIndex)}
                             className={`px-2 py-1 rounded-lg text-[11px] font-bold border ${
                               activeJump
-                                ? "bg-blue-600 text-white border-blue-600 dark:bg-white dark:text-neutral-950"
+                                ? "bg-blue-600 text-white border-slate-400 dark:border-neutral-400 dark:bg-white dark:text-neutral-950"
                                 : "bg-white text-slate-700 border-slate-200 dark:bg-neutral-900 dark:text-neutral-200 dark:border-neutral-700"
                             }`}
                           >
@@ -2886,7 +2886,7 @@ export function OperatorConsole() {
                               onClick={() => selectSlideAt(idx)}
                               className={`aspect-video w-full text-left rounded-xl p-3 flex flex-col justify-between gap-1.5 transition overflow-hidden ${
                                 isLiveActive
-                                  ? "border-2 border-blue-600 ring-2 ring-blue-500/20 bg-white dark:bg-neutral-800 dark:border-white dark:ring-4 dark:ring-white/15 shadow-md"
+                                  ? "border-2 border-slate-400 dark:border-neutral-400 ring-2 ring-slate-400/25 dark:ring-white/15 bg-white dark:bg-neutral-800 dark:border-white dark:ring-4 dark:ring-white/15 shadow-md"
                                   : isPreviewActive
                                     ? "border-2 border-slate-400 bg-slate-50 dark:bg-neutral-800/80 dark:border-neutral-400"
                                     : "border border-slate-200 bg-slate-50/50 hover:border-slate-300 dark:bg-neutral-950 dark:border-neutral-800 dark:hover:border-neutral-600"
@@ -3156,7 +3156,7 @@ export function OperatorConsole() {
                   value={alertDraft}
                   onChange={(e) => setAlertDraft(e.target.value)}
                   placeholder="e.g. Parent #104 needed in Nursery"
-                  className="w-full rounded-xl bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-3 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                  className="w-full rounded-xl bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 px-3 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-slate-400 dark:focus:border-neutral-500"
                 />
 
                 <div className="flex items-center justify-between gap-3">
