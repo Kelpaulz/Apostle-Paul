@@ -83,22 +83,18 @@ export function SectionCard({
 
       <div
         aria-hidden={isHidden}
-        className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out ${
+        className={`grid transition-[grid-template-rows,opacity] duration-300 ease-in-out ${
           isHidden
             ? "grid-rows-[0fr] opacity-0 pointer-events-none"
-            : `grid-rows-[1fr] opacity-100 ${className.includes("flex-1") ? "flex-1" : ""}`
+            : "grid-rows-[1fr] opacity-100"
         }`}
       >
-        <div className="overflow-hidden min-h-0 flex flex-col">
+        <div className="overflow-hidden min-h-0">
           <div
-            className={`transition-transform duration-200 ease-out ${
+            className={`transition-transform duration-300 ease-in-out ${
               isHidden ? "-translate-y-1.5" : "translate-y-0"
             } ${
-              noBodyPadding
-                ? ""
-                : `px-4 sm:px-5 pb-4 sm:pb-5 pt-1 space-y-4 ${
-                    className.includes("flex-1") ? "flex-1 flex flex-col" : ""
-                  }`
+              noBodyPadding ? "" : "px-4 sm:px-5 pb-4 sm:pb-5 pt-1 space-y-4"
             }`}
           >
             {children}

@@ -2464,10 +2464,12 @@ export function OperatorConsole() {
                     title="Active Item & Program Output"
                     isHidden={Boolean(hiddenSections["live.activeOutput"])}
                     onToggleHidden={toggleSection}
-                    className={`hidden md:flex md:flex-col min-h-0 transition-all duration-200 ease-out ${
-                      hiddenSections["live.slidesGrid"]
-                        ? "flex-1"
-                        : "shrink-0"
+                    className={`hidden md:block shrink-0 transition-[min-height] duration-300 ease-in-out ${
+                      hiddenSections["live.activeOutput"]
+                        ? "min-h-0"
+                        : hiddenSections["live.slidesGrid"]
+                          ? "min-h-[calc(100vh-9.95rem)]"
+                          : "min-h-[calc(100vh-27.5rem)]"
                     }`}
                     headerActions={
                       <span
@@ -2486,8 +2488,18 @@ export function OperatorConsole() {
                       </span>
                     }
                   >
-                    <div className="flex flex-col xl:flex-row gap-4 items-stretch flex-1 min-h-0 transition-all duration-200 ease-out">
-                      <div className="xl:w-60 2xl:w-64 shrink-0 min-w-0 flex flex-col justify-between gap-2.5">
+                    <div
+                      className={`flex flex-col xl:flex-row gap-6 items-center ${
+                        hiddenSections["live.slidesGrid"] ? "pt-2" : "py-1"
+                      }`}
+                    >
+                      <div
+                        className={`shrink-0 min-w-0 flex flex-col gap-3.5 transition-[width] duration-300 ease-in-out ${
+                          hiddenSections["live.slidesGrid"]
+                            ? "xl:w-56 2xl:w-64"
+                            : "xl:w-60 2xl:w-64"
+                        }`}
+                      >
                         <div className="space-y-2">
                           <div className="flex flex-wrap items-center gap-2">
                             {previewLeafCtx?.parentFolderName && (
@@ -2514,7 +2526,7 @@ export function OperatorConsole() {
                               )}
                           </div>
 
-                          <h2 className="text-lg font-bold text-slate-900 dark:text-white leading-snug">
+                          <h2 className="text-base sm:text-lg font-semibold tracking-tight text-slate-900 dark:text-white leading-snug">
                             {previewItemId === "adhoc-bible" && adhocBible
                               ? `Quick Scripture: ${adhocBible.reference}`
                               : previewServiceItem
@@ -2523,7 +2535,7 @@ export function OperatorConsole() {
                           </h2>
 
                           {activeSongObj && (
-                            <p className="text-xs text-slate-500 dark:text-neutral-400">
+                            <p className="text-xs text-slate-500 dark:text-neutral-400 leading-relaxed">
                               {activeSongObj.author}
                               {activeSongObj.tempo ? ` · ${activeSongObj.tempo} BPM` : ""}
                               {activeSongObj.notes
@@ -2710,18 +2722,18 @@ export function OperatorConsole() {
                         )}
                       </div>
 
-                      {/* Large 16:9 Program Canvas + Distinct Next Slide Preview Strip */}
-                      <div className="flex-1 min-w-0 min-h-0 flex flex-col gap-2 justify-center">
-                        <div className="flex items-center justify-between">
+                      {/* Large Centered 16:9 Program Canvas + Distinct Next Slide Preview Strip */}
+                      <div className="flex-1 min-w-0 w-full flex flex-col items-center justify-center gap-2.5">
+                        <div className="w-full flex items-center justify-center">
                           <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-neutral-400">
                             Program Output · 16:9
                           </span>
                         </div>
 
                         <div
-                          className={`aspect-video w-full mx-auto rounded-xl overflow-hidden border border-slate-300 dark:border-neutral-700 shadow-lg bg-black transition-all duration-200 ease-out ${
+                          className={`aspect-video w-full mx-auto rounded-xl overflow-hidden border border-slate-300 dark:border-neutral-700 shadow-lg bg-black transition-[max-height] duration-300 ease-in-out ${
                             hiddenSections["live.slidesGrid"]
-                              ? "max-w-[780px] max-h-[calc(100vh-18rem)]"
+                              ? "max-h-[480px]"
                               : "max-h-[360px]"
                           }`}
                         >
@@ -2734,7 +2746,7 @@ export function OperatorConsole() {
                           />
                         </div>
 
-                        <div className="rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-800 px-3 py-2 flex items-start gap-2">
+                        <div className="w-full rounded-lg bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-800 px-3 py-2 flex items-center justify-center gap-2 text-center">
                           <span className="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 dark:bg-neutral-800 dark:text-neutral-300 text-[9px] font-bold uppercase tracking-wider shrink-0 mt-0.5">
                             Next
                           </span>
@@ -2817,13 +2829,17 @@ export function OperatorConsole() {
                     </div>
                   )}
 
-                  {/* UNIFORM 16:9 SLIDE MINI-CARDS GRID (smooth collapse animation consistent with all SectionCards) */}
+                  {/* UNIFORM 16:9 SLIDE MINI-CARDS GRID (aligns flush with Service Order bottom when Active Item is open) */}
                   <SectionCard
                     sectionKey="live.slidesGrid"
                     title="Slides"
                     isHidden={Boolean(hiddenSections["live.slidesGrid"])}
                     onToggleHidden={toggleSection}
-                    className="shrink-0 transition-all duration-200 ease-out"
+                    className={
+                      !hiddenSections["live.activeOutput"]
+                        ? "shrink-0 mt-auto"
+                        : "shrink-0"
+                    }
                     badge={
                       <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 dark:bg-neutral-800 dark:text-neutral-300 text-[11px] font-mono shrink-0">
                         {previewSlides.length > 0

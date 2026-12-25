@@ -499,13 +499,13 @@ export function ProjectionCanvas({
                 <div
                   className={`w-full ${
                     slide.secondaryText && slide.secondaryLayout === "side-by-side"
-                      ? "grid grid-cols-2 gap-[3cqw] items-start text-left"
+                      ? "grid grid-cols-2 gap-[3cqw] items-center text-left"
                       : "flex flex-col"
                   } ${
                     !(slide.secondaryText && slide.secondaryLayout === "side-by-side") &&
                     display.textAlign === "center"
-                      ? "items-center"
-                      : "items-start"
+                      ? "items-center text-center"
+                      : "items-start text-left"
                   }`}
                 >
                   <div
