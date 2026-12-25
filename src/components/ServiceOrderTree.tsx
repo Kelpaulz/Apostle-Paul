@@ -46,6 +46,18 @@ const FOLDER_COLOR_STYLES: Record<
   slate: NEUTRAL_FOLDER_STYLE,
 };
 
+function folderContainsItem(
+  folder: ServiceFolderNode,
+  itemId: string | null
+): boolean {
+  if (!itemId) return false;
+  return folder.children.some((child) =>
+    isFolderNode(child)
+      ? folderContainsItem(child, itemId)
+      : child.id === itemId
+  );
+}
+
 interface ServiceOrderTreeProps {
   nodes: ServiceNode[];
   songs: Song[];
@@ -97,6 +109,7 @@ export function ServiceOrderTree({
         const isTarget = targetFolderId === node.id;
         const leafCount = countLeafItems(node);
         const isExpanded = !node.collapsed;
+        const containsLive = folderContainsItem(node, liveItemId);
 
         return (
           <div key={node.id} className="space-y-1.5">
@@ -160,12 +173,21 @@ export function ServiceOrderTree({
                     {leafCount}
                   </span>
 
+                  {containsLive && !isExpanded && (
+                    <span
+                      title="Contains the currently live item"
+                      className="px-1.5 py-0.2 rounded bg-rose-600 text-white text-[9px] font-bold uppercase shrink-0"
+                    >
+                      Live
+                    </span>
+                  )}
+
                   {node.themeOverrideId && (
                     <span
                       title="Custom folder backdrop theme applied"
-                      className="text-blue-600 dark:text-blue-400 shrink-0"
+                      className="text-slate-500 dark:text-neutral-400 shrink-0"
                     >
-                      <Palette className="w-3 h-3" />
+                      <Palette className="w-3 h-3 text-current" />
                     </span>
                   )}
                 </div>
