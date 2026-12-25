@@ -8,6 +8,7 @@ const PRECACHE_URLS = [
   "/icon.svg",
   "/bibles/kjv.json",
   "/bibles/lsg1910.json",
+  "/songs/songbook.json",
 ];
 
 self.addEventListener("install", (event) => {

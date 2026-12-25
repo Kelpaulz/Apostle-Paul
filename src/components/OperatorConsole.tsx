@@ -456,6 +456,22 @@ export function OperatorConsole() {
       }
     });
 
+    // Load bundled 1,521-song songbook.json offline catalog without overwriting user edits
+    void fetch("/songs/songbook.json")
+      .then((res) => (res.ok ? (res.json() as Promise<Song[]>) : []))
+      .then((bundledSongs) => {
+        if (!Array.isArray(bundledSongs) || bundledSongs.length === 0) return;
+        setSongs((prev) => {
+          const existingIds = new Set(prev.map((s) => s.id));
+          const toAdd = bundledSongs.filter((s) => !existingIds.has(s.id));
+          if (toAdd.length === 0) return prev;
+          return [...prev, ...toAdd];
+        });
+      })
+      .catch(() => {
+        // Offline / unavailable fallback ignored
+      });
+
     void loadWorkspaceFromIdb().then((idbStored) => {
       if (!idbStored) return;
       if ((idbStored.updatedAt ?? 0) > (stored.updatedAt ?? 0)) {
@@ -1116,7 +1132,11 @@ export function OperatorConsole() {
   };
 
   const handleImportSongs = (imported: Song[]) => {
-    setSongs((prev) => [...imported, ...prev]);
+    setSongs((prev) => {
+      const existingIds = new Set(prev.map((s) => s.id));
+      const uniqueNew = imported.filter((s) => !existingIds.has(s.id));
+      return [...uniqueNew, ...prev];
+    });
     showToast(
       `Imported ${imported.length} song${imported.length === 1 ? "" : "s"} into Song Library`
     );

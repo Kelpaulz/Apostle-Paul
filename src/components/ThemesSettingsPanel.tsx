@@ -77,6 +77,7 @@ export function ThemesSettingsPanel({
             "/icon.svg",
             "/bibles/kjv.json",
             "/bibles/lsg1910.json",
+            "/songs/songbook.json",
           ].map((u) => cache.add(u))
         );
       }

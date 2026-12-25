@@ -4,14 +4,15 @@ import React, { useMemo, useRef, useState } from "react";
 import {
   Copy,
   Edit3,
+  Eye,
   FileUp,
   Folder,
-  ListPlus,
   Music,
   Plus,
   Presentation,
   Search,
   Trash2,
+  X,
 } from "lucide-react";
 import { parseChordProOrTextSong, stripChords } from "@/lib/songs";
 import type { FolderOption } from "@/lib/serviceTree";
@@ -51,13 +52,51 @@ export function LibraryPanel({
   onImportSongs,
 }: LibraryPanelProps) {
   const [search, setSearch] = useState("");
+  const [visibleLimit, setVisibleLimit] = useState(60);
+  const [previewSong, setPreviewSong] = useState<Song | null>(null);
+  const [dbImporting, setDbImporting] = useState(false);
+  const [dbError, setDbError] = useState<string | null>(null);
   const songFileRef = useRef<HTMLInputElement>(null);
 
   const handleSongFiles = async (files: FileList | null) => {
     if (!files || files.length === 0 || !onImportSongs) return;
+    setDbError(null);
     const imported: Song[] = [];
     for (let i = 0; i < files.length; i++) {
       const f = files[i];
+      const lower = f.name.toLowerCase();
+      if (
+        lower.endsWith(".db") ||
+        lower.endsWith(".sqlite") ||
+        lower.endsWith(".sqlite3")
+      ) {
+        setDbImporting(true);
+        try {
+          const form = new FormData();
+          form.append("file", f);
+          const res = await fetch("/api/songs/import-db", {
+            method: "POST",
+            body: form,
+          });
+          const data = (await res.json()) as {
+            songs?: Song[];
+            error?: string;
+          };
+          if (!res.ok || !Array.isArray(data.songs)) {
+            setDbError(data.error ?? `Failed to import ${f.name}`);
+          } else {
+            imported.push(...data.songs);
+          }
+        } catch (err) {
+          setDbError(
+            err instanceof Error ? err.message : `Failed to import ${f.name}`
+          );
+        } finally {
+          setDbImporting(false);
+        }
+        continue;
+      }
+
       try {
         const text = await f.text();
         imported.push(parseChordProOrTextSong(text, f.name));
@@ -112,11 +151,20 @@ export function LibraryPanel({
           <input
             type="text"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setVisibleLimit(60);
+            }}
             placeholder="Filter by song title, author, CCLI #, key, or lyrics..."
             className="w-full rounded-xl bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 pl-10 pr-4 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-neutral-500 focus:outline-none focus:border-slate-400 dark:focus:border-neutral-500"
           />
         </div>
+
+        {dbError && (
+          <div className="px-3 py-2 rounded-lg bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/40 text-xs text-rose-700 dark:text-rose-200">
+            {dbError}
+          </div>
+        )}
 
         <div className="flex flex-wrap items-center gap-2 pt-0.5">
           <label className="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-neutral-300 bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-700 rounded-lg px-2.5 py-1.5">
@@ -149,17 +197,18 @@ export function LibraryPanel({
             <>
               <button
                 type="button"
+                disabled={dbImporting}
                 onClick={() => songFileRef.current?.click()}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 border border-slate-200 dark:border-neutral-700 text-xs font-medium text-slate-800 dark:text-neutral-200"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 border border-slate-200 dark:border-neutral-700 text-xs font-medium text-slate-800 dark:text-neutral-200 disabled:opacity-50"
               >
                 <FileUp className="w-3.5 h-3.5 text-current" />
-                Import .cho/.txt
+                {dbImporting ? "Importing DB..." : "Import .cho/.txt/.db"}
               </button>
               <input
                 ref={songFileRef}
                 type="file"
                 multiple
-                accept=".cho,.chopro,.crd,.txt,.pro"
+                accept=".cho,.chopro,.crd,.txt,.pro,.db,.sqlite,.sqlite3"
                 className="hidden"
                 onChange={(e) => {
                   void handleSongFiles(e.target.files);
@@ -187,7 +236,7 @@ export function LibraryPanel({
         noBodyPadding
       >
         <div className="divide-y divide-slate-100 dark:divide-neutral-800">
-          {filteredSongs.map((song) => {
+          {filteredSongs.slice(0, visibleLimit).map((song) => {
             const previewLyrics = stripChords(song.sections[0]?.lyrics ?? "")
               .split("\n")
               .slice(0, 2)
@@ -205,9 +254,16 @@ export function LibraryPanel({
                 className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/70 dark:hover:bg-neutral-800/40 transition"
               >
                 <div className="min-w-0 space-y-1">
-                  <h3 className="text-sm font-semibold text-slate-900 dark:text-white truncate">
-                    {song.title}
-                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => setPreviewSong(song)}
+                    className="text-left block w-full group focus:outline-none"
+                    title="Preview full lyrics"
+                  >
+                    <h3 className="text-sm font-semibold text-slate-900 dark:text-white group-hover:underline truncate">
+                      {song.title}
+                    </h3>
+                  </button>
                   <div className="text-xs text-slate-500 dark:text-neutral-400">
                     {metaParts.join(" · ")}
                   </div>
@@ -226,6 +282,15 @@ export function LibraryPanel({
                     }}
                   />
                   <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setPreviewSong(song)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-neutral-800 hover:bg-slate-100 dark:hover:bg-neutral-700 border border-slate-200 dark:border-neutral-700 text-slate-700 dark:text-neutral-200 text-xs font-medium"
+                      title="Preview Song Lyrics"
+                    >
+                      <Eye className="w-3.5 h-3.5 text-current" />
+                      Preview
+                    </button>
                     <button
                       type="button"
                       onClick={() => onEditSong(song)}
@@ -257,6 +322,18 @@ export function LibraryPanel({
             );
           })}
 
+          {filteredSongs.length > visibleLimit && (
+            <div className="p-4 flex justify-center">
+              <button
+                type="button"
+                onClick={() => setVisibleLimit((n) => n + 100)}
+                className="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 border border-slate-200 dark:border-neutral-700 text-xs font-semibold text-slate-800 dark:text-neutral-200 transition"
+              >
+                Show more ({filteredSongs.length - visibleLimit} remaining)
+              </button>
+            </div>
+          )}
+
           {filteredSongs.length === 0 && (
             <div className="p-8 text-center text-sm text-slate-500 dark:text-neutral-400">
               No songs match &ldquo;{search}&rdquo;. Click <strong>New Song</strong> above to create one!
@@ -264,6 +341,94 @@ export function LibraryPanel({
           )}
         </div>
       </SectionCard>
+
+      {previewSong && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+          onClick={() => setPreviewSong(null)}
+        >
+          <div
+            className="w-full max-w-2xl max-h-[85vh] rounded-xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-2xl flex flex-col overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3 px-5 py-4 border-b border-slate-200 dark:border-neutral-800 shrink-0">
+              <div className="min-w-0 space-y-1">
+                <h2 className="text-base font-semibold text-slate-900 dark:text-white leading-snug">
+                  {previewSong.title}
+                </h2>
+                <p className="text-xs text-slate-500 dark:text-neutral-400">
+                  {[
+                    previewSong.key ? `Key ${previewSong.key}` : null,
+                    previewSong.tempo ? `${previewSong.tempo} BPM` : null,
+                    previewSong.author || null,
+                    previewSong.ccli ? `CCLI ${previewSong.ccli}` : null,
+                    `${previewSong.sections.length} blocks`,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPreviewSong(null)}
+                aria-label="Close song preview"
+                className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:text-neutral-400 dark:hover:bg-neutral-800 shrink-0"
+              >
+                <X className="w-4 h-4 text-current" />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-5 space-y-4">
+              {previewSong.sections.map((section) => (
+                <div
+                  key={section.id}
+                  className="rounded-lg border border-slate-200 dark:border-neutral-800 bg-slate-50/70 dark:bg-neutral-950 p-4 space-y-1.5"
+                >
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-neutral-400">
+                    {section.label}
+                  </div>
+                  <p className="text-sm text-slate-800 dark:text-neutral-100 whitespace-pre-line leading-relaxed">
+                    {stripChords(section.lyrics)}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 border-t border-slate-200 dark:border-neutral-800 bg-slate-50 dark:bg-neutral-950 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  const s = previewSong;
+                  setPreviewSong(null);
+                  onEditSong(s);
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-neutral-800 hover:bg-slate-100 dark:hover:bg-neutral-700 border border-slate-200 dark:border-neutral-700 text-xs font-medium text-slate-800 dark:text-neutral-100"
+              >
+                <Edit3 className="w-3.5 h-3.5 text-current" />
+                Edit Song
+              </button>
+              <div className="flex items-center gap-2">
+                <AddToFolderButton
+                  folders={folders}
+                  selectedFolderId={targetFolderId}
+                  onSelectFolder={(folderId) => {
+                    onChangeTargetFolder(folderId);
+                    onAddSongToService(previewSong.id, folderId);
+                    setPreviewSong(null);
+                  }}
+                />
+                <button
+                  type="button"
+                  onClick={() => setPreviewSong(null)}
+                  className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-neutral-700 text-xs font-medium text-slate-600 dark:text-neutral-300 hover:bg-slate-100 dark:hover:bg-neutral-800"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
