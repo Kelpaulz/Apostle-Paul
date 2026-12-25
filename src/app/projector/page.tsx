@@ -5,6 +5,7 @@ import { Maximize2, Minimize2 } from "lucide-react";
 import { ProjectionCanvas } from "@/components/ProjectionCanvas";
 import {
   getDefaultLiveSyncState,
+  loadLiveSyncState,
   subscribeToLiveSyncState,
 } from "@/lib/sync";
 import type { LiveSyncState } from "@/types/presenter";
@@ -13,10 +14,13 @@ export default function ProjectorPage() {
   const [syncState, setSyncState] = useState<LiveSyncState>(
     getDefaultLiveSyncState
   );
+  const [ready, setReady] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showHud, setShowHud] = useState(true);
 
   useEffect(() => {
+    setSyncState(loadLiveSyncState());
+    setReady(true);
     const unsubscribe = subscribeToLiveSyncState(setSyncState);
     return unsubscribe;
   }, []);
@@ -53,13 +57,15 @@ export default function ProjectorPage() {
       onMouseMove={() => setShowHud(true)}
       onDoubleClick={toggleFullscreen}
     >
-      <ProjectionCanvas
-        slide={syncState.currentSlide}
-        panicMode={syncState.panicMode}
-        display={syncState.display}
-        countdown={syncState.countdown}
-        alert={syncState.alert}
-      />
+      {ready && (
+        <ProjectionCanvas
+          slide={syncState.currentSlide}
+          panicMode={syncState.panicMode}
+          display={syncState.display}
+          countdown={syncState.countdown}
+          alert={syncState.alert}
+        />
+      )}
 
       {/* Auto-hiding Audience Window Controls */}
       <div
