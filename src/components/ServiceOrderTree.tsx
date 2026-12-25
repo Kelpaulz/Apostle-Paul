@@ -6,7 +6,6 @@ import {
   ArrowUp,
   BookOpen,
   ChevronDown,
-  ChevronRight,
   Folder,
   FolderOpen,
   FolderPlus,
@@ -150,11 +149,11 @@ export function ServiceOrderTree({
                     className="p-0.5 rounded text-slate-400 hover:text-slate-700 dark:hover:text-white shrink-0"
                     title={isExpanded ? "Collapse folder" : "Expand folder"}
                   >
-                    {isExpanded ? (
-                      <ChevronDown className="w-3.5 h-3.5" />
-                    ) : (
-                      <ChevronRight className="w-3.5 h-3.5" />
-                    )}
+                    <ChevronDown
+                      className={`w-3.5 h-3.5 text-current transition-transform duration-300 ease-in-out ${
+                        isExpanded ? "rotate-0" : "-rotate-90"
+                      }`}
+                    />
                   </button>
 
                   {isExpanded ? (
@@ -283,37 +282,50 @@ export function ServiceOrderTree({
               )}
             </div>
 
-            {isExpanded && (
-              <div className="ml-3 pl-2.5 border-l border-slate-200 dark:border-neutral-800 space-y-1">
-                {node.children.length > 0 ? (
-                  renderNodes(node.children, node.id, depth + 1)
-                ) : (
-                  <div
-                    onDragOver={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                    }}
-                    onDrop={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      if (draggedNodeId && draggedNodeId !== node.id) {
-                        onDropOnNode(node.id, "inside");
-                      }
-                    }}
-                    className="rounded-lg border border-dashed border-slate-200 dark:border-neutral-800 px-2.5 py-2 text-[11px] text-slate-400 dark:text-neutral-500 flex items-center justify-between gap-2"
-                  >
-                    <span>Empty folder</span>
-                    <button
-                      type="button"
-                      onClick={() => onQuickAddInFolder(node.id, "song")}
-                      className="text-[10px] font-semibold text-slate-700 dark:text-neutral-200 hover:underline"
+            <div
+              aria-hidden={!isExpanded}
+              className={`grid transition-[grid-template-rows,opacity] duration-300 ease-in-out ${
+                isExpanded
+                  ? "grid-rows-[1fr] opacity-100"
+                  : "grid-rows-[0fr] opacity-0 pointer-events-none"
+              }`}
+            >
+              <div className="overflow-hidden min-h-0">
+                <div
+                  className={`ml-3 pl-2.5 border-l border-slate-200 dark:border-neutral-800 space-y-1 pt-0.5 transition-transform duration-300 ease-in-out ${
+                    isExpanded ? "translate-y-0" : "-translate-y-1.5"
+                  }`}
+                >
+                  {node.children.length > 0 ? (
+                    renderNodes(node.children, node.id, depth + 1)
+                  ) : (
+                    <div
+                      onDragOver={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                      }}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        if (draggedNodeId && draggedNodeId !== node.id) {
+                          onDropOnNode(node.id, "inside");
+                        }
+                      }}
+                      className="rounded-lg border border-dashed border-slate-200 dark:border-neutral-800 px-2.5 py-2 text-[11px] text-slate-400 dark:text-neutral-500 flex items-center justify-between gap-2"
                     >
-                      + Add item
-                    </button>
-                  </div>
-                )}
+                      <span>Empty folder</span>
+                      <button
+                        type="button"
+                        onClick={() => onQuickAddInFolder(node.id, "song")}
+                        className="text-[10px] font-semibold text-slate-700 dark:text-neutral-200 hover:underline"
+                      >
+                        + Add item
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
-            )}
+            </div>
           </div>
         );
       }
